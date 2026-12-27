@@ -183,6 +183,12 @@ Modulet viser "Ingen lokal detektor er tilgængelig". Metadata, C2PA, tjekliste 
 
 **B-68 Støj i billeddata.** Private vinduer i Safari 17 og nyere og i Firefox fra version 120 lægger svag støj på pixels, der læses fra et lærred. Det samme sker i Firefox med streng beskyttelse. Fejlen viste sig, da brugeren kørte `test.html` i et privat vindue i Safari 27.12.2026. JPEG, HEIC og TIFF er ikke ramt, fordi appen selv afkoder dem. For andre billeder opdager `js/analyse/pixels.js` støjen med et kendt mønster og læser i stedet gennem WebCodecs, hvis den vej er prøvet uden støj. Ellers vises en advarsel, og det noteres i journal og rapport. Billeder og målinger fra video læses fortsat fra et lærred og får kun advarslen. Prøven af ELA målte tidligere på en gemt billedfil og måler nu på selve beregningen.
 
+**B-69 Brugerflade efter spørgsmål.** Brugeren fandt brugerfladen bøvlet 27.12.2026. En undersøgelse begyndte med en formular på 32 felter og knapper, menuen havde 13 punkter med navne efter værktøjer, og filen skulle vælges igen på hver side. Nu oprettes undersøgelsen, når filen trækkes ind, og menuen følger fem spørgsmål: Er det brugt før? Hvornår er det taget? Hvor er det taget? Er det ændret? Er det lavet med AI? Sagens punkter vises kun, når en undersøgelse er åben. Den fulde formular findes stadig. Alle funktioner er bevaret. Navnene Metadata, Omvendt billedsøgning, Geolokation, Billedanalyse, Videoanalyse og AI-detektion i kravspecifikationen svarer til siderne under spørgsmålene, og adresserne (`#/metadata` og så videre) er uændrede.
+
+**B-70 Markering af det undersøgte.** Hvert spørgsmål er enten Mangler, Undersøgt eller Se nærmere. Undersøgt betyder, at der er læst, søgt eller noteret noget, ikke at materialet er i orden, og derfor bruges hverken grønt, rødt eller en samlet optælling. Se nærmere vises kun, når noget registreret peger på det: tid eller sted afviger, et fund er ældre end påstanden, signaturen er ugyldig, AI er nævnt i filen, eller brugeren har noteret en mulig fejl i tjeklisten. Teksterne laves i `js/visning/spoergsmaal.js`.
+
+**B-71 Fortrolighed vælges før filen.** Felterne Fortroligt og Gem intet står ved siden af feltet til filen, fordi analysen starter, så snart filen er lagt ind. Et billede kan også indsættes fra udklipsholderen, og så oplyses det, at originalfilens metadata mangler.
+
 ## 3. Kendte risici
 
 - Den anonyme rapport viser tidspunkter for arbejdet i journalen. De kan i sjældne tilfælde pege på, hvornår materialet blev modtaget. Journalen kan fravælges.

@@ -1,0 +1,16 @@
+import { h, knap, F, miniature, flueben, importdialog, vaelgFil } from './faelles.js';
+import * as S from '../data/sager.js';
+import { tilfoejFiler } from '../analyse/filanalyse.js';
+import { besked } from '../kerne/dom.js';
+import { konklusion, KONKLUSIONER } from '../analyse/vurdering.js';
+import { dropzone, lagerfejl } from './sagsform.js';
+const TOM = { titel: '', paastand: '', paastaaetTid: { praecision: 'ukendt' }, paastaaetSted: '', kildetype: '', modtaget: { praecision: 'ukendt' }, modtagetVia: '', url: '', beskrivelse: '', noter: '', tags: [], arbejdsstatus: 'igang', gemOriginaler: false };
+export async function start(_, { gaaTil }) {
+  const [sager, filer, vurderinger] = await Promise.all([S.alleSager(), S.alleFiler(), S.alleVurderinger()]), fort = flueben('Fortroligt', false, 'Spærrer al kontakt til nettet og gemmer ingen billeder.'), midl = flueben('Gem intet', false, 'Undersøgelsen forsvinder, når du lukker siden.'); let optaget = false;
+  const modtag = async l => { if (optaget) return; optaget = true; try { const s = await S.opret({ ...TOM, fortrolig: fort.i.checked, gemMiniaturer: !fort.i.checked }, [], { midlertidig: midl.i.checked }); await gaaTil('overblik', s.id); await tilfoejFiler(s, l); } catch (e) { besked('Undersøgelsen er ikke oprettet. ' + lagerfejl(e), { fejl: true }); } finally { optaget = false; } };
+  // Et billede på udklipsholderen har mistet sine metadata undervejs, og det skal brugeren vide.
+  const indsat = e => { const l = [...e.clipboardData?.files || []].filter(f => /^(image|video)\//.test(f.type)); if (!l.length || document.querySelector('dialog[open]')) return; e.preventDefault(); modtag(l); besked('Et indsat billede har ikke de oplysninger, som ligger i originalfilen. Brug selve filen, hvis du har den.'); }; document.addEventListener('paste', indsat);
+  const navn = s => s.titel || s.paastand || filer.find(f => f.sag === s.id)?.navn || 'Uden titel', nyeste = sager.sort((a, b) => b.aendret - a.aendret).slice(0, 6);
+  return { titel: 'Hvad vil du undersøge?', modtag, luk: () => document.removeEventListener('paste', indsat), el: h('div', { class: 'start' }, dropzone(modtag, 'Træk et billede eller en video hertil'), h('div', { class: 'startv' }, fort.el, midl.el), h('p', { class: 'dæmp' }, 'Filen bliver på din computer. ', knap('Udfyld oplysningerne først', () => gaaTil('ny'), 'link'), ' eller ', knap('åbn en eksporteret undersøgelse', async () => { const [f] = await vaelgFil('.json,application/json'); if (f) { const s = await importdialog(f); if (s) gaaTil('overblik', s.id); } }, 'link'), '.'),
+    nyeste.length > 0 && h('section', { class: 'nyeste' }, h('div', { class: 'hr' }, h('h2', null, 'Fortsæt, hvor du slap'), sager.length > 6 && knap(`Se alle ${sager.length}`, () => gaaTil('mine'), 't')), h('div', { class: 'kortg' }, nyeste.map(s => h('article', { class: 'k sagk' }, miniature(filer.filter(f => f.sag === s.id).sort((a, b) => a.tilfoejet - b.tilfoejet)[0]), h('div', null, knap(navn(s), () => gaaTil('overblik', s.id), 'link'), h('p', { class: 'dæmp' }, [F.dag(s.aendret), s.fortrolig && 'Fortrolig', S.erMidlertidig(s.id) && 'Gemmes ikke'].filter(Boolean).join(' · ')), h('p', { class: 'fri' }, (konklusion(vurderinger.filter(v => v.sag === s.id))?.konklusioner || []).map(k => KONKLUSIONER[k]).join('; ')))))))) };
+}

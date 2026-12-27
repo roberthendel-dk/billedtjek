@@ -33,7 +33,7 @@ export function sagsform(data, { gaaTil }) {
     sektion('Kilden', felt('Afsender eller kilde', f.kilde), felt('Kildetype', f.kildetype), mod.el, felt('Modtaget via', f.modtagetVia), uf),
     sektion('Undersøgelsen', felt('Arbejdstitel', f.titel), felt('Status', f.arbejdsstatus), felt('Beskrivelse', f.beskrivelse, { bred: true }), felt('Egne noter', f.noter, { bred: true }), felt('Tags', f.tags, { hjaelp: 'Adskil med komma.', bred: true })),
     !ny && beskyt,
-    h('div', { class: 'kn bund' }, gem, knap('Annullér', () => gaaTil(ny ? 'mine' : 'overblik')))].filter(Boolean));
+    h('div', { class: 'kn bund' }, gem, knap('Annullér', () => gaaTil(ny ? 'start' : 'overblik')))].filter(Boolean));
   form.addEventListener('input', () => { beskidt = true; });
   form.addEventListener('submit', async e => {
     e.preventDefault(); const a = tid.laes(), b = mod.laes(); if (a.fejl || b.fejl) return; urlfejl.textContent = '';
@@ -51,6 +51,6 @@ export function sagsform(data, { gaaTil }) {
       }
     } catch (e) { besked('Ændringerne er ikke gemt. ' + lagerfejl(e), { fejl: true }); } finally { gem.disabled = false; }
   });
-  return { titel: ny ? 'Ny undersøgelse' : 'Ret sagsoplysninger', el: form, beskidt: () => beskidt };
+  return { titel: ny ? 'Udfyld oplysningerne først' : 'Oplysninger om sagen', el: form, beskidt: () => beskidt };
 }
 export const lagerfejl = e => e?.name === 'QuotaExceededError' ? 'Browserens lager er fuldt. Eksportér og slet ældre undersøgelser, eller slå lagring af originalfiler fra.' : e?.message || String(e);

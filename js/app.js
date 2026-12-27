@@ -3,8 +3,10 @@ import * as S from './data/sager.js';
 import { klokken } from './kerne/format.js';
 import { startServiceWorker, saetFortrolig, erFortrolig, ekstern, nulstilTilladelser } from './kerne/netvaerk.js';
 import { igang, tilfoejFiler } from './analyse/filanalyse.js';
-import { ryddMiniaturer } from './visning/faelles.js';
+import { ryddMiniaturer, miniature } from './visning/faelles.js';
 import { sagsform, lagerfejl } from './visning/sagsform.js';
+import { start } from './visning/start.js';
+import { SPOERGSMAAL, TITLER, STAND, svar, aendretrute } from './visning/spoergsmaal.js';
 import { overblik } from './visning/overblik.js';
 import { metadata } from './visning/metadata.js';
 import { billedanalyse } from './visning/billedanalyse.js';
@@ -19,8 +21,8 @@ import { arkiv } from './visning/arkiv.js';
 import { indstillinger } from './visning/indstillinger.js';
 import { bekraeft } from './kerne/dom.js';
 import { VERSION } from './konstanter.js';
-const MENU = [['overblik', 'Overblik'], ['ny', 'Ny undersøgelse'], ['mine', 'Mine undersøgelser'], null, ['metadata', 'Metadata'], ['billedanalyse', 'Billedanalyse'], ['videoanalyse', 'Videoanalyse'], ['aidetektion', 'AI-detektion'], ['billedsoegning', 'Omvendt billedsøgning'], ['geolokation', 'Geolokation'], ['journal', 'Verifikationsjournal'], ['vurdering', 'Samlet vurdering'], ['rapport', 'Rapport'], null, ['indstillinger', 'Indstillinger']];
-const RUTER = { overblik: [overblik, 1], ny: [(d, a) => sagsform(null, a)], ret: [sagsform, 1], mine: [arkiv], journal: [journal, 1], metadata: [metadata, 1], billedanalyse: [billedanalyse, 1], videoanalyse: [videoanalyse, 1], billedsoegning: [billedsoegning, 1], geolokation: [geolokation, 1], aidetektion: [aidetektion, 1], vurdering: [vurdering, 1], rapport: [rapport, 1], indstillinger: [indstillinger] };
+const FILRUTER = { metadata: () => true, billedanalyse: f => ['image', 'video'].includes(f.type), videoanalyse: f => ['image', 'video'].includes(f.type), aidetektion: f => ['image', 'video'].includes(f.type), billedsoegning: f => f.type === 'image' && f.status === 'faerdig' };
+const RUTER = { start: [start], overblik: [overblik, 1], ny: [(d, a) => sagsform(null, a)], ret: [sagsform, 1], mine: [arkiv], journal: [journal, 1], metadata: [metadata, 1], billedanalyse: [billedanalyse, 1], videoanalyse: [videoanalyse, 1], billedsoegning: [billedsoegning, 1], geolokation: [geolokation, 1], aidetektion: [aidetektion, 1], vurdering: [vurdering, 1], rapport: [rapport, 1], indstillinger: [indstillinger] };
 const AKTIV = 'verifikation-aktiv'; let aktivId = localStorage.getItem(AKTIV), rute, visning, data = null, tegning = 0, venter = false, sidsteVisning = null;
 const nav = h('nav', { id: 'nav', 'aria-label': 'Hovedmenu' }), hoved = h('main', { id: 'indhold', tabindex: '-1' }), sagsnavn = h('div', { class: 'sagn' }), tilstand = h('div', { class: 'til', role: 'status' }), gemt = h('span', { class: 'gemt', role: 'status' });
 const saetTema = t => t === 'system' || !t ? delete document.documentElement.dataset.tema : document.documentElement.dataset.tema = t;
@@ -28,8 +30,10 @@ const saetTema = t => t === 'system' || !t ? delete document.documentElement.dat
 function toppen() {
   sagsnavn.replaceChildren(...(data ? [h('b', null, data.sag.titel || data.sag.paastand || data.filer[0]?.navn || 'Uden titel'), h('span', null, data.sag.sagsnummer || 'Midlertidig')] : [h('span', null, 'Ingen aktiv undersøgelse')]));
   const e = ekstern(), f = erFortrolig(), s = f ? 'Fortrolig tilstand' : e ? 'Ekstern tjeneste: ' + e : 'Lokal behandling'; if (tilstand.textContent !== s) tilstand.replaceChildren(f ? ikon('laas') : h('i'), s); tilstand.classList.toggle('fort', f); tilstand.classList.toggle('eks', !f && !!e);
-  if (nav.dataset.rute === rute && nav.children.length) return; nav.dataset.rute = rute; // ellers mister menuen tastaturfokus
-  nav.replaceChildren(h('div', { class: 'logo' }, h('img', { src: 'ikoner/symbol.svg', alt: '' }), 'VERIFIKATION'), ...MENU.map(m => m ? h('a', { href: '#/' + m[0], 'aria-current': rute === m[0] || (m[0] === 'overblik' && rute === 'ret') ? 'page' : null }, ikon(m[0]), m[1]) : h('hr')), h('small', null, `Udviklet af RH · version ${VERSION}`));
+  const sv = data && svar(data), noegle = JSON.stringify([rute, !!data, sv, data && aendretrute(data)]); if (nav.dataset.n === noegle) return; nav.dataset.n = noegle; // ellers mister menuen tastaturfokus
+  const fokus = nav.contains(document.activeElement) ? document.activeElement.getAttribute('href') : null, punkt = (r, ik, navn, st, her = rute === r) => h('a', { href: '#/' + r, 'aria-current': her ? 'page' : null }, ikon(ik), navn, st && h('i', { class: 'stand ' + st, title: STAND[st] }), st && h('span', { class: 'kunlyd' }, STAND[st]));
+  nav.replaceChildren(h('div', { class: 'logo' }, h('img', { src: 'ikoner/symbol.svg', alt: '' }), 'VERIFIKATION'), punkt('start', 'ny', 'Ny undersøgelse', null, ['start', 'ny'].includes(rute)), punkt('mine', 'mine', 'Mine undersøgelser'),
+    ...(data ? [h('hr'), punkt('overblik', 'overblik', 'Overblik', null, ['overblik', 'ret'].includes(rute)), h('h2', null, 'Undersøg'), ...SPOERGSMAAL.map(([k, navn, , r]) => { const m = r(data); return punkt(m, m, navn, sv[k].stand, rute === m || (k === 'aendret' && ['billedanalyse', 'videoanalyse'].includes(rute))); }), h('h2', null, 'Afslut'), punkt('vurdering', 'vurdering', 'Vurdering'), punkt('rapport', 'rapport', 'Rapport'), punkt('journal', 'journal', 'Journal')] : []), h('hr'), punkt('indstillinger', 'indstillinger', 'Indstillinger'), h('small', null, `Udviklet af RH · version ${VERSION}`)); if (fokus) nav.querySelector(`[href="${fokus}"]`)?.focus();
 }
 async function hentData() {
   const sag = aktivId && await S.hentSag(aktivId); if (!sag) { if (aktivId) { aktivId = null; localStorage.removeItem(AKTIV); } data = null; saetFortrolig(false); return; }
@@ -38,14 +42,26 @@ async function hentData() {
   const gl = data?.sag.id === sag.id ? data : null; if (!gl) { ryddMiniaturer(); nulstilTilladelser(); } if (!window.tzlookup && analyser.some(a => a.resultat.norm?.gps)) await script('vendor/tz-lookup/tz.js').catch(() => {});
   data = { sag, filer, personer, journal, analyser, udsnit, soegefund, steder, tjekliste, vurderinger, ai: gl?.ai || {}, rapport: gl?.rapport, soeg: gl?.soeg, geo: gl?.geo || {}, video: gl?.video || {}, startmetode: gl?.startmetode, valgtFil: gl?.valgtFil, dubletter, aabne: gl?.aabne || new Set(), journalfilter: gl?.journalfilter, journalorden: gl?.journalorden }; saetFortrolig(sag.fortrolig);
 }
+// Én fælles filvælger øverst. Valget følger med fra side til side.
+function filstribe() {
+  const l = data && FILRUTER[rute] ? data.filer.filter(FILRUTER[rute]) : []; if (l.length < 2) return null; const nu = rute === 'billedsoegning' ? data.soeg?.fil : data.valgtFil;
+  return h('div', { class: 'stribe', role: 'group', 'aria-label': 'Vælg fil' }, l.map(f => h('button', { type: 'button', 'aria-pressed': String(f.id === nu), title: f.navn, 'data-fil': f.navn, onclick: async () => { if (f.id === nu || (visning?.beskidt?.() && !await bekraeft('Skift fil uden at gemme?', 'Det, du har skrevet, er ikke gemt.', 'Skift fil', true))) return; visning = null; vaelgFilId(f.id); const m = ['billedanalyse', 'videoanalyse'].includes(rute) ? aendretrute(data) : rute; if (m !== rute) gaaTil(m); else { const y = scrollY; await tegn(true); scrollTo(0, y); hoved.querySelector('.stribe [aria-pressed=true]')?.focus({ preventScroll: true }); } } }, miniature(f), h('span', null, f.navn))));
+}
+function vaelgFilId(id) { data.valgtFil = id; if (data.filer.find(f => f.id === id)?.type === 'image') data.soeg = { ...data.soeg, fil: id, udsnit: null, art: data.soeg?.art === 'adresse' ? 'hel' : data.soeg?.art }; }
+// Sørger for, at den valgte fil passer til siden.
+function retFil() { const ok = FILRUTER[rute]; if (!data || !ok) return; const l = data.filer.filter(ok); if (rute === 'videoanalyse' || rute === 'billedanalyse') { const t = rute === 'videoanalyse' ? 'video' : 'image'; if (data.filer.find(f => f.id === data.valgtFil)?.type !== t) data.valgtFil = data.filer.find(f => f.type === t)?.id || data.valgtFil; } else if (rute === 'billedsoegning') { if (!data.soeg?.fil && l.some(f => f.id === data.valgtFil)) data.soeg = { ...data.soeg, fil: data.valgtFil }; } else if (!l.some(f => f.id === data.valgtFil)) data.valgtFil = l[0]?.id; }
+function videre() {
+  const i = SPOERGSMAAL.findIndex(x => x[3](data) === rute || (x[0] === 'aendret' && ['billedanalyse', 'videoanalyse'].includes(rute))); if (i < 0) return null; const n = SPOERGSMAAL[i + 1];
+  return h('div', { class: 'videre' }, knap('Til overblikket', () => gaaTil('overblik')), knap(n ? 'Næste: ' + n[2] : 'Næste: Vurdering', () => gaaTil(n ? n[3](data) : 'vurdering')));
+}
 async function tegn(ny = false) {
   if (!ny && visning?.beskidt?.()) { venter = true; await hentData(); toppen(); return; } const n = ++tegning; venter = false;
   try {
     // Sider med eget arbejdsområde opdateres på stedet, så zoom og resultater ikke går tabt.
     if (!ny && visning?.opdater && visning.rute === rute) { await hentData(); if (n !== tegning) return; toppen(); if (data && visning.opdater(data)) return; }
-    await hentData(); if (n !== tegning) return; const r = RUTER[rute]; let v;
+    await hentData(); if (n !== tegning) return; retFil(); const r = RUTER[rute]; let v;
     if (r[1] && !data) { const a = await arkiv(null, { gaaTil }); v = { titel: 'Vælg en undersøgelse', el: a.el }; } else v = await r[0](data, { gaaTil, saetTema });
-    if (n !== tegning) { v.luk?.(); return; } sidsteVisning?.luk?.(); v.rute = rute; sidsteVisning = v; visning = v; const y = scrollY; toppen(); hoved.replaceChildren(h('h1', null, v.titel), v.el); document.title = v.titel + ' – VERIFIKATION'; if (ny) { rydBeskeder(); scrollTo(0, 0); hoved.focus({ preventScroll: true }); } else scrollTo(0, y);
+    if (n !== tegning) { v.luk?.(); return; } sidsteVisning?.luk?.(); v.rute = rute; sidsteVisning = v; visning = v; const y = scrollY; toppen(); const titel = data && TITLER[rute] || v.titel; hoved.replaceChildren(...[h('h1', null, titel), data && r[1] && filstribe(), v.el, data && r[1] && videre()].filter(Boolean)); document.title = titel + ' – VERIFIKATION'; if (ny) { rydBeskeder(); scrollTo(0, 0); hoved.focus({ preventScroll: true }); } else scrollTo(0, y);
   } catch (e) { console.error(e); if (n !== tegning) return; visning = null; toppen(); hoved.replaceChildren(h('h1', null, 'Siden kunne ikke vises'), h('section', { class: 'k' }, h('p', null, 'Dine data er ikke ændret. ' + lagerfejl(e)), knap('Prøv igen', () => tegn(true), 'p'))); }
 }
 async function gaaTil(r, id) {
@@ -58,7 +74,7 @@ addEventListener('hashchange', async () => {
   if (visning?.beskidt?.()) { const maal = location.hash; history.replaceState(null, '', sidste); if (!await bekraeft('Forlad siden uden at gemme?', 'Det, du har skrevet, er ikke gemt.', 'Forlad siden', true)) return; visning = null; location.hash = maal; return; }
   laesRute(); document.body.classList.remove('menuaaben'); tegn(true);
 });
-function laesRute() { sidste = location.hash; rute = location.hash.slice(2); if (!(rute in RUTER)) { rute = data || aktivId ? 'overblik' : 'mine'; history.replaceState(null, '', '#/' + rute); sidste = location.hash; } }
+function laesRute() { sidste = location.hash; rute = location.hash.slice(2); if (!(rute in RUTER)) { rute = data || aktivId ? 'overblik' : 'start'; history.replaceState(null, '', '#/' + rute); sidste = location.hash; } }
 const paa = (n, f) => S.hændelser.addEventListener(n, e => f(e.detail));
 paa('data', id => { if (!id || id === aktivId || ['mine', 'indstillinger'].includes(rute)) tegn(); }); paa('andenfane', () => { if (rute !== 'ny') tegn(); });
 paa('besked', b => typeof b === 'string' ? besked(b) : besked(b.tekst, b)); paa('tilstand', toppen);
@@ -67,7 +83,7 @@ paa('fremdrift', id => { const e = document.querySelector(`[data-fremdrift="${id
 addEventListener('beforeunload', e => { if (!window.__ryddet && (S.antalMidlertidige() || igang.size || visning?.beskidt?.())) e.preventDefault(); });
 // En fil, der slippes ved siden af feltet, må ikke åbne sig i browseren og forlade appen.
 addEventListener('dragover', e => e.preventDefault());
-addEventListener('drop', e => { e.preventDefault(); if (data && rute === 'overblik' && e.dataTransfer.files.length) tilfoejFiler(data.sag, [...e.dataTransfer.files]).catch(x => besked(lagerfejl(x), { fejl: true })); });
+addEventListener('drop', e => { e.preventDefault(); if (rute === 'start' && visning?.modtag && e.dataTransfer.files.length) { visning.modtag([...e.dataTransfer.files]); return; } if (data && rute === 'overblik' && e.dataTransfer.files.length) tilfoejFiler(data.sag, [...e.dataTransfer.files]).catch(x => besked(lagerfejl(x), { fejl: true })); });
 
 document.body.append(h('a', { class: 'spring', href: '#indhold', onclick: e => { e.preventDefault(); hoved.focus(); } }, 'Spring til indhold'), nav, h('div', { class: 'app' }, h('header', null, knap(ikon('menu'), () => document.body.classList.toggle('menuaaben'), 'menuk', { 'aria-label': 'Menu', 'aria-controls': 'nav' }), sagsnavn, tilstand, gemt), hoved), h('div', { id: 'beskeder' }));
 S.indstilling('tema').then(saetTema, () => {}); laesRute(); tegn(true); startServiceWorker();

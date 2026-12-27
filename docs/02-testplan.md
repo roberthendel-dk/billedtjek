@@ -146,7 +146,7 @@ Ikke prøvet: svar fra en rigtig AI-assistent, SynthID Detector og OpenAI Verify
 
 ## Udført i fase 7
 
-Alle 134 automatiske prøver bestod i Chromium 159.
+Alle 140 automatiske prøver bestod i Chromium 159.
 
 | Prøve | Resultat |
 |---|---|
@@ -174,11 +174,11 @@ Prøv i Safari på Mac, Safari på iPad og Firefox. Notér browserens version.
 | Trin | Forventet |
 |---|---|
 | Åbn `test.html` | "Alle test er bestået" |
-| Opret en undersøgelse med et foto fra telefonen | Miniature, mål og metadata vises |
+| Træk et foto fra telefonen ind på forsiden | Miniature, mål og metadata vises |
 | Undersøg signaturen | Et af de fem resultater, ingen fejl |
-| Billedanalyse: ELA, zoom med to fingre på iPad | Billedet følger fingrene |
-| Videoanalyse: gå ét billede frem | Tidskoden ændres med ét billede |
-| Rapport: Vis rapport, hent og udskriv | Alle sider vises, og udskriften svarer til PDF'en |
+| Er det ændret?: ELA, zoom med to fingre på iPad | Billedet følger fingrene |
+| Er det ændret? med en video: gå ét billede frem | Tidskoden ændres med ét billede |
+| Rapport: åbn siden, hent og udskriv | Alle sider vises, og udskriften svarer til PDF'en |
 | Indstillinger: Hent alt til brug uden net, slå nettet fra, og genindlæs | Undersøgelsen kan åbnes, og signaturen kan undersøges |
 | Installér appen | Den åbner i sit eget vindue |
 | Gennemfør en fortrolig undersøgelse med browserens netværksvisning åben | Kun kald til appens egen adresse |
