@@ -189,6 +189,10 @@ Modulet viser "Ingen lokal detektor er tilgængelig". Metadata, C2PA, tjekliste 
 
 **B-71 Fortrolighed vælges før filen.** Felterne Fortroligt og Gem intet står ved siden af feltet til filen, fordi analysen starter, så snart filen er lagt ind. Et billede kan også indsættes fra udklipsholderen, og så oplyses det, at originalfilens metadata mangler.
 
+**B-72 Hjælp til at konkludere.** Brugeren savnede hjælp til at konkludere 27.12.2026. Siden Vurdering viser nu et udkast til konklusion med begrundelse, fund for og imod, det, der mangler, spørgsmål til kilden og formuleringer til artiklen. Reglerne ligger i `js/analyse/konklusionshjaelp.js`. Udkastet er mærket "ikke godkendt", gemmes ikke, står ikke i rapporten og bliver først til en konklusion, når brugeren godkender den. Det bygger kun på hårde fund og på brugerens egne vurderinger, som altid går forud. Pixelanalyser, tjekliste, detektorer og AI-svar vises som svage tegn og kan ikke ændre det, hvilket en test kontrollerer. Der er stadig ingen score. "Autentisk materiale i forkert sammenhæng" foreslås ikke sammen med tegn på AI eller manipulation, fordi konklusionen siger, at materialet er autentisk.
+
+**B-73 Advarsler spærrer ikke.** Vælges en konklusion uden noteret grundlag, for eksempel dokumenteret AI uden dokumentation, siger dialogen til. Brugeren kan have viden, som appen ikke kender, og bestemmer selv.
+
 ## 3. Kendte risici
 
 - Den anonyme rapport viser tidspunkter for arbejdet i journalen. De kan i sjældne tilfælde pege på, hvornår materialet blev modtaget. Journalen kan fravælges.

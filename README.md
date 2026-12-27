@@ -2,7 +2,7 @@
 
 Webapp, der hjælper journalister med at undersøge billeder og videoer. Alt arbejde foregår i browseren. Udviklet af RH.
 
-**Version 1.1.0.** Du kan oprette undersøgelser, få filer analyseret automatisk, holde metadata op mod kildens oplysninger, kontrollere digitale signaturer, analysere billeder og video, læse tekst, søge omvendt på billeder, sammenligne steder, sol og vejr, undersøge oplysninger om AI, føre journal, samle en vurdering og lave en intern eller anonymiseret rapport.
+**Version 1.2.0.** Du kan oprette undersøgelser, få filer analyseret automatisk, holde metadata op mod kildens oplysninger, kontrollere digitale signaturer, analysere billeder og video, læse tekst, søge omvendt på billeder, sammenligne steder, sol og vejr, undersøge oplysninger om AI, føre journal, samle en vurdering og lave en intern eller anonymiseret rapport.
 
 Begynd med [brugervejledningen](https://roberthendel-dk.github.io/billedtjek/vejledning.html). Se [funktionsstatus](docs/funktionsstatus.md) for, hvad appen kan og ikke kan, og [sikkerhed](docs/sikkerhed.md), før du arbejder med fortroligt materiale.
 
@@ -43,7 +43,7 @@ Undersøgelser ligger kun i den browser, du bruger. Lageret er ikke krypteret, o
 
 Appen kan installeres i Chrome og Edge fra adresselinjen, i Safari på Mac med **Arkiv → Føj til Dock** og på iPad med **Del → Føj til hjemmeskærm**. Under **Indstillinger** kan alle biblioteker hentes på én gang, så analyserne virker uden net.
 
-Vil du lægge appen et andet sted end GitHub Pages, så pak `verifikation-1.1.0.zip` ud på et webhotel med HTTPS. Den virker ikke ved at dobbeltklikke på `index.html`.
+Vil du lægge appen et andet sted end GitHub Pages, så pak `verifikation-1.2.0.zip` ud på et webhotel med HTTPS. Den virker ikke ved at dobbeltklikke på `index.html`.
 
 ## Kendte begrænsninger
 
@@ -88,6 +88,7 @@ Repoet er offentligt. Læg aldrig rigtigt sagsmateriale her.
 
 | Version | Indhold |
 |---|---|
+| 1.2.0 | Hjælp til at konkludere: udkast, fund for og imod, næste skridt, spørgsmål til kilden og formuleringer |
 | 1.1.0 | Ny brugerflade: start med en fil, og følg fem spørgsmål |
 | 1.0.2 | Opdager og omgår den støj, som private vinduer lægger på billeddata |
 | 1.0.1 | Nyt forsøg, når hentningen af en af appens filer bliver afbrudt |
