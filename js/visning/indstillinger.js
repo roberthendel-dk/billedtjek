@@ -7,6 +7,7 @@ import { spaerring, nulstilTilladelser } from '../kerne/netvaerk.js';
 import { dialog, besked } from '../kerne/dom.js';
 import { VERSION } from '../konstanter.js';
 import { BYTES, mangler, hentAlt } from '../kerne/offline.js';
+import { metode } from '../analyse/pixels.js';
 import { STATUS, KATEGORI } from '../funktionsstatus.js';
 // Chromium melder, når appen kan installeres. Andre browsere har kun en menu.
 let installer = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); installer = e; S.meld('data'); }); addEventListener('appinstalled', () => { installer = null; besked('VERIFIKATION er installeret.'); });
@@ -42,6 +43,6 @@ export async function indstillinger(d, { saetTema }) {
     await somApp(),
     await tjenester(d),
     h('section', { class: 'k' }, h('h2', null, 'Beskyttelse mod eksterne kald'), h('p', null, 'To spærringer stopper alle kald, du ikke selv har sagt ja til.'), tabel([['Sidens indholdsregler', 'Aktive'], ['Service worker', sp.serviceworker ? 'Aktiv' : 'Ikke aktiv. Genindlæs siden. Private vinduer kan blokere den.']])),
-    h('section', { class: 'k' }, h('h2', null, 'Hvad kan denne browser?'), tabel([['WebAssembly', ja(wasm())], ['Afspilning af H.264 (de fleste MP4-filer)', ja(v.canPlayType('video/mp4; codecs="avc1.42E01E"'))], ['Afspilning af HEVC (mange iPhone-videoer)', ja(v.canPlayType('video/mp4; codecs="hvc1.1.6.L93.B0"'))], ['Afspilning af WebM', ja(v.canPlayType('video/webm; codecs="vp9"'))], ['AVI', 'Kan ikke afspilles af browsere. Tekniske oplysninger læses.'], ['HEIC og TIFF', 'Vises med indbygget afkoder, når browseren ikke selv kan.']])),
+    h('section', { class: 'k' }, h('h2', null, 'Hvad kan denne browser?'), tabel([['Præcis læsning af billeddata', { laerred: 'Ja', ramme: 'Billeder ja. I videoer tilføjer browseren svag støj. Brug et almindeligt vindue.', stoej: 'Nej. Browseren tilføjer svag støj. Brug et almindeligt vindue.' }[await metode()]], ['WebAssembly', ja(wasm())], ['Afspilning af H.264 (de fleste MP4-filer)', ja(v.canPlayType('video/mp4; codecs="avc1.42E01E"'))], ['Afspilning af HEVC (mange iPhone-videoer)', ja(v.canPlayType('video/mp4; codecs="hvc1.1.6.L93.B0"'))], ['Afspilning af WebM', ja(v.canPlayType('video/webm; codecs="vp9"'))], ['AVI', 'Kan ikke afspilles af browsere. Tekniske oplysninger læses.'], ['HEIC og TIFF', 'Vises med indbygget afkoder, når browseren ikke selv kan.']])),
     h('section', { class: 'k' }, h('h2', null, 'Om'), h('p', null, `VERIFIKATION ${VERSION}. Udviklet af RH. Udgivet under GPL-3.0-or-later.`), h('p', null, 'I denne version: sager, filanalyse, metadata, digitale signaturer, billedanalyse, tekstgenkendelse, videoanalyse, omvendt billedsøgning, geolokation, sol og vejr, AI-detektion, visuel tjekliste, analyseprompt, samlet vurdering, rapport, journal, arkiv, eksport og import.'), h('p', null, h('a', { href: 'vejledning.html' }, 'Brugervejledning'), ' · ', h('a', { href: 'proever/' }, 'Teknisk prøve af bibliotekerne'))), funktioner()) };
 }

@@ -1,5 +1,6 @@
 // Læser og afkoder video med Mediabunny og browserens WebCodecs. Filen læses i bidder og ændres aldrig.
 import './netlaas.js';
+import { laerredStoejer } from '../js/analyse/pixels.js';
 import { Input, ALL_FORMATS, BlobSource, BufferTarget, EncodedPacketSink, EncodedAudioPacketSource, VideoSampleSink, AudioSampleSink, Output, Conversion, Mp4OutputFormat, OggOutputFormat, Mp3OutputFormat, FlacOutputFormat, WavOutputFormat } from '../vendor/mediabunny/mediabunny.min.mjs';
 let ind, video, lyd, sink, bredde, hoejde;
 const laerred = (b, h, o) => { const c = new OffscreenCanvas(b, h); return [c, c.getContext('2d', o)]; };
@@ -16,7 +17,7 @@ const OPG = {
     if (!pts.length) throw Error('Videosporet indeholder ingen billeder.'); const a = Float64Array.from(pts).sort();
     return { pts: a, slut, noegler, bredde, hoejde, codec: await video.getCodec(), kan: await video.canDecode(), lyd: lyd && { codec: await lyd.getCodec(), kanaler: await lyd.getNumberOfChannels(), hz: await lyd.getSampleRate(), kan: await lyd.canDecode() } };
   },
-  async billede({ tid, maks, mime = 'image/png' }) { const s = await hent(tid); try { const [b, h] = passer(maks), [c, x] = laerred(b, h); s.draw(x, 0, 0, b, h); return { blob: await c.convertToBlob({ type: mime, quality: .9 }), tid: s.timestamp, bredde: b, hoejde: h }; } finally { s.close(); } },
+  async billede({ tid, maks, mime = 'image/png' }) { const s = await hent(tid); try { const [b, h] = passer(maks), [c, x] = laerred(b, h); s.draw(x, 0, 0, b, h); return { blob: await c.convertToBlob({ type: mime, quality: .9 }), tid: s.timestamp, bredde: b, hoejde: h, stoej: await laerredStoejer() }; } finally { s.close(); } },
   async forskel({ a, b, styrke }) {
     const [w, h] = passer(1280), data = []; for (const t of [a, b]) { const s = await hent(t), [, x] = laerred(w, h, { willReadFrequently: true }); s.draw(x, 0, 0, w, h); s.close(); data.push(x.getImageData(0, 0, w, h)); }
     const [p, q] = data.map(d => d.data); let sum = 0; for (let i = 0; i < q.length; i += 4) for (let k = 0; k < 3; k++) { const v = Math.abs(p[i + k] - q[i + k]); sum += v; q[i + k] = v * styrke; } const [c, x] = laerred(w, h); x.putImageData(data[1], 0, 0); return { bitmap: c.transferToImageBitmap(), maal: sum / (w * h * 3) / 2.55 };

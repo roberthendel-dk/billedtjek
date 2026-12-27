@@ -53,7 +53,7 @@ Samme oversigt findes i appen under Indstillinger. Ret den i `js/funktionsstatus
 | Funktion | Status | Bemærkning |
 |---|---|---|
 | Zoom, slider, sammenligning, markeringer, noter og udsnit | Fuldt implementeret |  |
-| ELA, støj, kanter, kanaler, gråtoner, negativ, histogram, kontrast, gamma, perceptuel hash og pixels | Fuldt implementeret |  |
+| ELA, støj, kanter, kanaler, gråtoner, negativ, histogram, kontrast, gamma, perceptuel hash og pixels | Fuldt implementeret | Private vinduer i Firefox og Safari kan tilføje støj. Appen omgår den eller advarer. |
 | Lokale komprimeringsforskelle | Delvist implementeret | Ser kun elementer, der ligger i filens eget 8 × 8-gitter. |
 | Kopierede områder | Delvist implementeret | Finder ikke kopier, der er drejet, spejlet eller skaleret. |
 

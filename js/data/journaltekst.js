@@ -28,7 +28,7 @@ const T = {
   'metadata-laest': (d, f) => d.antal ? `Metadata læst i ${f(d.fil)}` : `Metadata undersøgt i ${f(d.fil)}. Ingen af de prioriterede oplysninger findes`,
   'metadata-ai': (d, f) => `Metadata i ${f(d.fil)} indeholder oplysninger om AI (${d.felter.join(', ')}). Oplysningen er ikke signeret og kan være tilføjet eller ændret af enhver`,
   'c2pa': (d, f) => `Digital signatur undersøgt i ${f(d.fil)}: ${{ betroet: 'gyldig og betroet', gyldig: 'gyldig, ukendt tillidsstatus', ugyldig: 'ugyldig', ingen: 'ingen signatur fundet', ukendt: 'kunne ikke undersøges' }[d.tilstand] || 'ukendt'}`,
-  'analyse-brugt': (d, f) => `${(METODER[d.metode] || VIDEOMETODER[d.metode])?.navn || 'Analyse'} brugt på ${f(d.fil)}`,
+  'analyse-brugt': (d, f) => `${(METODER[d.metode] || VIDEOMETODER[d.metode])?.navn || 'Analyse'} brugt på ${f(d.fil)}${d.stoej ? '. Browseren tilføjede støj til billeddata, så resultatet kan være unøjagtigt' : ''}`,
   'ocr': (d, f) => `Tekst læst i ${f(d.fil)} med Tesseract.js 7.0.0`,
   'udsnit-gemt': (d, f) => `Markering gemt i ${f(d.fil)}`, 'udsnit-slettet': (d, f) => `Markering slettet i ${f(d.fil)}`,
   'ekstern-soegning': d => `Ekstern søgning efter ${{ tekst: 'læst tekst', adresse: 'billedadresse' }[d.art] || 'billede'} åbnet hos ${d.tjeneste}`,

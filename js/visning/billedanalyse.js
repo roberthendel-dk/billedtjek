@@ -6,6 +6,7 @@ import { laesTekst, luk as lukOcr, OCRVAERKTOEJ, OMRAADER } from '../analyse/ocr
 import { Motor, aabnbesked } from '../analyse/motor.js';
 import { tidskode } from '../analyse/video.js';
 import { Laerred } from './laerred.js';
+import { STOEJ } from '../analyse/pixels.js';
 import { gemFund } from './metadata.js';
 import { besked, dialog, bekraeft, gemFil } from '../kerne/dom.js';
 import { lagerfejl } from './sagsform.js';
@@ -28,7 +29,8 @@ export async function billedanalyse(d0, { gaaTil }) {
 
   function figurer() { const r = mine().map((u, i) => ({ rekt: u.rekt, nr: i + 1, klasse: 'mk' + (valgt?.id === u.id ? ' valgt' : '') })), l = []; if (valgt && !valgt.id) r.push({ rekt: valgt.rekt, klasse: 'mk valgt' });
     if (metode === 'kopi' && res?.par) res.par.forEach((p, i) => { const n = String.fromCharCode(65 + i); r.push({ rekt: p.a, nr: n + '1', klasse: 'fund' }, { rekt: p.b, nr: n + '2', klasse: 'fund' }); l.push([p.a.x + p.a.w / 2, p.a.y + p.a.h / 2, p.b.x + p.b.w / 2, p.b.y + p.b.h / 2]); }); if (metode === 'komprimering' && res?.omraader) res.omraader.forEach((o, i) => r.push({ rekt: o, nr: String.fromCharCode(65 + i), klasse: 'fund' })); if (metode === 'pixel' && res) r.push({ rekt: { x: res.x - 5, y: res.y - 5, w: 11, h: 11 }, klasse: 'fund' }); L.figurer(r, l); }
-  async function log(m) { if (!d.journal.some(p => p.skabelon === 'analyse-brugt' && p.data.fil === f.id && p.data.metode === m)) { await S.journalfoer(d.sag, ['analyse-brugt', { fil: f.id, metode: m }]); S.meld('data', d.sag.id); } }
+  const stoej = () => !!(info?.stoej || f.afledt?.stoej), stoejtekst = h('p', { class: 'adv', hidden: true }, STOEJ);
+  async function log(m) { if (!d.journal.some(p => p.skabelon === 'analyse-brugt' && p.data.fil === f.id && p.data.metode === m)) { await S.journalfoer(d.sag, ['analyse-brugt', { fil: f.id, metode: m, ...(stoej() ? { stoej: true } : {}) }]); S.meld('data', d.sag.id); } }
   async function koer(m = metode) {
     // Vælges en metode, før billedet er åbnet, venter den.
     if (!info) { try { await aabnet; } catch { return; } if (m !== metode || lukket) return; if (kunne(m)) { panel(); return; } }
@@ -104,7 +106,7 @@ export async function billedanalyse(d0, { gaaTil }) {
   const menu = h('section', { class: 'k vk' }, h('button', { type: 'button', class: 'v', onclick: () => vaelg('original'), 'aria-pressed': 'true' }, 'Original')); knapper.original = menu.lastChild; let g = ''; for (const [k, m] of Object.entries(METODER)) { if (m.gruppe !== g) { g = m.gruppe; menu.append(h('h3', null, g)); } knapper[k] = h('button', { type: 'button', class: 'v', 'aria-pressed': 'false', onclick: () => vaelg(k) }, m.navn); menu.append(knapper[k]); }
   L.bjaelke.append(knap('Nulstil visning', () => { for (const k in stand) delete stand[k]; L.del = .5; L.deler.value = 50; valgt = null; ocr = { sprog: 'begge' }; vaelg('original'); L.tilpas(); }, 'h')); L.el.append(h('div', { class: 'vbar' }, markknap, knap('Hent billede', () => hent(null, 'helt'), null, { title: 'Henter den viste udgave som PNG' }), fodtekst));
   el.append(h('div', { class: 'ana' }, menu, h('section', { class: 'scene' }, L.el), afsnit), liste); afsnit.append(h('p', { class: 'dæmp' }, 'Åbner billedet'));
-  async function aabn(foerste = true) { const r = await motor.kald('aabn', await aabnbesked(f, fil)); if (lukket) { r.bitmap.close(); return; } info = r; if (foerste) L.billede(r.bitmap); else r.bitmap.close(); fodtekst.textContent = `${F.tal(r.bredde)} × ${F.tal(r.hoejde)} pixels · ${r.skala < 1 ? `nedskaleret til ${F.tal(r.skala * 100)} %` : 'fuld størrelse'}${f.teknik?.icc?.navn && !/srgb/i.test(f.teknik.icc.navn) ? ' · vist uden farveprofil' : ''}`; if (foerste) { figurer(); panel(); } }
+  async function aabn(foerste = true) { const r = await motor.kald('aabn', await aabnbesked(f, fil)); if (lukket) { r.bitmap.close(); return; } info = r; stoejtekst.hidden = !stoej(); if (foerste) L.billede(r.bitmap); else r.bitmap.close(); fodtekst.textContent = `${F.tal(r.bredde)} × ${F.tal(r.hoejde)} pixels · ${r.skala < 1 ? `nedskaleret til ${F.tal(r.skala * 100)} %` : 'fuld størrelse'}${f.teknik?.icc?.navn && !/srgb/i.test(f.teknik.icc.navn) ? ' · vist uden farveprofil' : ''}`; if (foerste) { figurer(); panel(); } }
   aabnet = aabn(); aabnet.catch(e => { afsnit.replaceChildren(h('h2', null, 'Billedet kan ikke åbnes'), h('p', null, e.message)); }); visListe(); if (info) panel(); if (d.startmetode) { const m = d.startmetode; d.startmetode = null; vaelg(m); }
-  return { titel: 'Billedanalyse', el, opdater(ny) { if (ny.sag.id !== d.sag.id || !ny.filer.some(x => x.id === f.id)) return false; d = ny; figurer(); visListe(); return true; }, luk() { lukket = true; clearTimeout(ventetid); motor.luk(); L.luk(); lukOcr().catch(() => {}); } };
+  el.prepend(stoejtekst); return { titel: 'Billedanalyse', el, opdater(ny) { if (ny.sag.id !== d.sag.id || !ny.filer.some(x => x.id === f.id)) return false; d = ny; figurer(); visListe(); return true; }, luk() { lukket = true; clearTimeout(ventetid); motor.luk(); L.luk(); lukOcr().catch(() => {}); } };
 }

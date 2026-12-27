@@ -181,6 +181,8 @@ Modulet viser "Ingen lokal detektor er tilgængelig". Metadata, C2PA, tjekliste 
 
 **B-67 Mærkning af bløde indikationer.** Fund, der gemmes fra billedanalyse, videoanalyse og tjekliste, får mærket `styrke: 'bloed'`, så rapporten kan holde dem adskilt fra hårde fund. Fund gemt før version 1.0 står under Øvrige registrerede fund.
 
+**B-68 Støj i billeddata.** Private vinduer i Safari 17 og nyere og i Firefox fra version 120 lægger svag støj på pixels, der læses fra et lærred. Det samme sker i Firefox med streng beskyttelse. Fejlen viste sig, da brugeren kørte `test.html` i et privat vindue i Safari 27.12.2026. JPEG, HEIC og TIFF er ikke ramt, fordi appen selv afkoder dem. For andre billeder opdager `js/analyse/pixels.js` støjen med et kendt mønster og læser i stedet gennem WebCodecs, hvis den vej er prøvet uden støj. Ellers vises en advarsel, og det noteres i journal og rapport. Billeder og målinger fra video læses fortsat fra et lærred og får kun advarslen. Prøven af ELA målte tidligere på en gemt billedfil og måler nu på selve beregningen.
+
 ## 3. Kendte risici
 
 - Den anonyme rapport viser tidspunkter for arbejdet i journalen. De kan i sjældne tilfælde pege på, hvornår materialet blev modtaget. Journalen kan fravælges.

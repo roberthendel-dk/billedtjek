@@ -146,7 +146,7 @@ Ikke prøvet: svar fra en rigtig AI-assistent, SynthID Detector og OpenAI Verify
 
 ## Udført i fase 7
 
-Alle 132 automatiske prøver bestod i Chromium 159.
+Alle 134 automatiske prøver bestod i Chromium 159.
 
 | Prøve | Resultat |
 |---|---|
@@ -160,6 +160,8 @@ Alle 132 automatiske prøver bestod i Chromium 159.
 | Funktionsstatus i app og dokument er ens | Bestået |
 | `test.html` kørt af brugeren 27.12.2026, formentlig i Safari | 69 af 70 bestået. En testfil kunne ikke hentes ("Load failed"), så genkendelse af formater er ikke kontrolleret dér. Årsagen er ikke fundet. Version 1.0.1 prøver én gang til og nævner filen |
 | `test.html` kørt af brugeren 27.12.2026 i Google Chrome og Firefox | Bestået, ingen fejl |
+| `test.html` i et privat vindue i Safari 18.5, version 1.0.1 | 69 af 70 bestået. ELA afveg, fordi browseren tilføjede støj. Rettet i 1.0.2, se B-68 |
+| Støj i billeddata: opdaget, omgået for PNG med præcis samme pixels, og meldt, når den ikke kan omgås | Bestået med efterlignet støj i Chromium. Ikke gennemført i rigtige private vinduer |
 | Hele gennemløbet i Firefox og WebKit | Ikke gennemført, browserne kunne ikke hentes i udviklingsmiljøet |
 | Installation som app | Ikke gennemført, kræver en rigtig browser |
 | Fuldt browserlager | Ikke gennemført |
