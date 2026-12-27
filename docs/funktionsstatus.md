@@ -16,7 +16,7 @@ Samme oversigt findes i appen under Indstillinger. Ret den i `js/funktionsstatus
 | Installation som app og brug uden net | Fuldt implementeret | Installation afhænger af browseren. Store biblioteker kan hentes samlet i Indstillinger. |
 | Dansk brugerflade, danske datoer, lys og mørk visning | Fuldt implementeret |  |
 | Lagring i IndexedDB, eksport og import som JSON | Fuldt implementeret |  |
-| Chrome, Edge, Firefox og Safari | Delvist implementeret | Afprøvet i Chromium. I Safari er kun programlogikken kørt. Firefox er ikke afprøvet. |
+| Chrome, Edge, Firefox og Safari | Delvist implementeret | Afprøvet i Chromium. I Firefox og Safari er kun programlogikken kørt, ikke hele appen. |
 | OpenCV.js | Endnu ikke tilgængelig | Fravalgt. Egen kode løser opgaverne med langt mindre data. |
 
 ## §3 Ny undersøgelse

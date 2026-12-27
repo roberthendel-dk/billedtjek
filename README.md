@@ -48,7 +48,7 @@ Vil du lægge appen et andet sted end GitHub Pages, så pak `verifikation-1.0.1.
 ## Kendte begrænsninger
 
 - Ingen metode i appen kan alene vise, om et materiale er ægte.
-- Appen er afprøvet i Chromium. I Safari er kun programlogikken i `test.html` kørt. Firefox og iPad er ikke afprøvet.
+- Appen er afprøvet i Chromium. I Firefox og Safari er kun programlogikken i `test.html` kørt. iPad er ikke afprøvet.
 - Der er ingen AI-detektor i appen, og SynthID kan ikke aflæses.
 - Kopierede områder findes ikke, hvis de er drejet, spejlet eller skaleret.
 - Videoer over ti minutter eller 1 GB er ikke afprøvet.

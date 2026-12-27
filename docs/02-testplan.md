@@ -159,7 +159,8 @@ Alle 132 automatiske prøver bestod i Chromium 159.
 | Signatur og rapport uden net, når alt er hentet | Bestået |
 | Funktionsstatus i app og dokument er ens | Bestået |
 | `test.html` kørt af brugeren 27.12.2026, formentlig i Safari | 69 af 70 bestået. En testfil kunne ikke hentes ("Load failed"), så genkendelse af formater er ikke kontrolleret dér. Årsagen er ikke fundet. Version 1.0.1 prøver én gang til og nævner filen |
-| Firefox og WebKit | Ikke gennemført, browserne kunne ikke hentes i udviklingsmiljøet |
+| `test.html` kørt af brugeren 27.12.2026 i Google Chrome og Firefox | Bestået, ingen fejl |
+| Hele gennemløbet i Firefox og WebKit | Ikke gennemført, browserne kunne ikke hentes i udviklingsmiljøet |
 | Installation som app | Ikke gennemført, kræver en rigtig browser |
 | Fuldt browserlager | Ikke gennemført |
 | Skærmlæser og iPad | Ikke gennemført |
