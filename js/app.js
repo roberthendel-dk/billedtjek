@@ -24,6 +24,7 @@ const saetTema = t => t === 'system' || !t ? delete document.documentElement.dat
 function toppen() {
   sagsnavn.replaceChildren(...(data ? [h('b', null, data.sag.titel || data.sag.paastand || data.filer[0]?.navn || 'Uden titel'), h('span', null, data.sag.sagsnummer || 'Midlertidig')] : [h('span', null, 'Ingen aktiv undersøgelse')]));
   const e = ekstern(), f = erFortrolig(), s = f ? 'Fortrolig tilstand' : e ? 'Ekstern tjeneste: ' + e : 'Lokal behandling'; if (tilstand.textContent !== s) tilstand.replaceChildren(f ? ikon('laas') : h('i'), s); tilstand.classList.toggle('fort', f); tilstand.classList.toggle('eks', !f && !!e);
+  if (nav.dataset.rute === rute && nav.children.length) return; nav.dataset.rute = rute; // ellers mister menuen tastaturfokus
   nav.replaceChildren(h('div', { class: 'logo' }, h('img', { src: 'ikoner/symbol.svg', alt: '' }), 'VERIFIKATION'), ...MENU.map(m => m ? h('a', { href: '#/' + m[0], 'aria-current': rute === m[0] || (m[0] === 'overblik' && rute === 'ret') ? 'page' : null }, ikon(m[0]), m[1]) : h('hr')), h('small', null, `Udviklet af RH · version ${VERSION}`));
 }
 async function hentData() {

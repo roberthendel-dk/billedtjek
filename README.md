@@ -2,7 +2,7 @@
 
 Webapp, der hjælper journalister med at undersøge billeder og videoer. Alt arbejde foregår i browseren. Udviklet af RH.
 
-**Version 0.4.0 (fase 4 af 7).** Du kan oprette undersøgelser, få filer analyseret automatisk, holde metadata op mod kildens oplysninger, kontrollere digitale signaturer, analysere billeder, læse tekst i billeder, søge omvendt på billeder, sammenligne positioner på kort, beregne solens placering, hente historisk vejr, føre journal, søge i arkivet samt eksportere og importere. Videoanalyse, AI-vurdering og rapport er endnu ikke bygget og vises ikke.
+**Version 0.4.1 (fase 4 af 7).** Du kan oprette undersøgelser, få filer analyseret automatisk, holde metadata op mod kildens oplysninger, kontrollere digitale signaturer, analysere billeder, læse tekst i billeder, søge omvendt på billeder, sammenligne positioner på kort, beregne solens placering, hente historisk vejr, føre journal, søge i arkivet samt eksportere og importere. Videoanalyse, AI-vurdering og rapport er endnu ikke bygget og vises ikke.
 
 ## Eksterne tjenester
 

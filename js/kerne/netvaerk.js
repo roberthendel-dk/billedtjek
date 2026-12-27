@@ -37,7 +37,7 @@ export async function hent(t, url) {
   if (t === 'sted') { const v = sidsteSted + 1100 - Date.now(); if (v > 0) await new Promise(r => setTimeout(r, v)); sidsteSted = Date.now(); } // højst ét opslag i sekundet
   await meldTilladte(); igang++; senest = TJENESTER[t].navn; meld('tilstand');
   try {
-    let r; try { r = await fetch(url, { signal: AbortSignal.timeout(25000), credentials: 'omit', referrerPolicy: t === 'sted' ? 'strict-origin-when-cross-origin' : 'no-referrer' }); } catch (e) { throw Error(e.name === 'TimeoutError' ? `${TJENESTER[t].navn} svarede ikke inden for 25 sekunder.` : `${TJENESTER[t].navn} kunne ikke nås. Kontrollér netforbindelsen, og prøv igen.`); }
+    let r; try { r = await fetch(url, { signal: AbortSignal.timeout(25000), credentials: 'omit', referrerPolicy: t === 'sted' ? 'strict-origin-when-cross-origin' : 'no-referrer' }); } catch (e) { throw Error(e.name === 'TimeoutError' ? `${TJENESTER[t].navn} svarede ikke inden for 25 sekunder.` : `${TJENESTER[t].navn} kunne ikke nås. Kontrollér netforbindelsen, og prøv igen.${t === 'sted' ? ' Tjenesten kan også have afvist opslaget. Du kan altid skrive koordinaterne selv.' : ''}`); }
     if (!r.ok) { let g = ''; try { g = (await r.json()).reason || ''; } catch { /* uden forklaring */ } throw Error(`${TJENESTER[t].navn} afviste opslaget (${r.status})${g ? ': ' + g : '.'}`); } return await r.json();
   } finally { setTimeout(() => { igang--; meld('tilstand'); }, 1200); }
 }
