@@ -5,6 +5,8 @@ export const IKONER = {
   journal: 'M6 4h12v16H6zM9 8h6M9 12h6M9 16h3', indstillinger: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',
   metadata: 'M5 5h9l5 5v9H5zM8 13h8M8 16h5',
   billedanalyse: 'M4 6h16v12H4zM4 15l5-4 4 3 3-2 4 3',
+  billedsoegning: 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.2 15.2L20 20M8 10.5h5M10.5 8v5',
+  geolokation: 'M12 21s6.5-6 6.5-11a6.5 6.5 0 0 0-13 0c0 5 6.5 11 6.5 11zM12 7.7a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6z',
   menu: 'M4 7h16M4 12h16M4 17h16', laas: 'M7 11h10v9H7zM9 11V8a3 3 0 0 1 6 0v3', fil: 'M6 3h8l4 4v14H6zM14 3v4h4', video: 'M4 6h16v12H4zM10 9.5v5l4-2.5z',
 };
 export function ikon(navn) {
@@ -22,6 +24,7 @@ export function h(tag, egenskaber, ...boern) {
   }
   e.append(...boern.flat(3).filter(b => b != null && b !== false)); return e;
 }
+export const fyld = (e, ...boern) => e.replaceChildren(...boern.flat(3).filter(b => b != null && b !== false));
 export const knap = (tekst, onclick, klasse, ekstra) => h('button', { type: 'button', class: klasse, onclick, ...ekstra }, tekst);
 
 export function besked(tekst, { fejl = false, handling } = {}) {

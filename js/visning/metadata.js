@@ -2,7 +2,7 @@ import { h, knap, F, miniature, valgliste, felt, vaelgFil } from './faelles.js';
 import * as S from '../data/sager.js';
 import { igang, laesMetadata, genvaelg } from '../analyse/filanalyse.js';
 import { visKameratid } from '../analyse/metadata.js';
-import { sammenhold } from '../analyse/sammenhold.js';
+import { sammenhold, laesKoordinater } from '../analyse/sammenhold.js';
 import { TILSTANDE, LISTEDATO } from '../analyse/c2pa.js';
 import { koerC2pa, miniaturer } from '../analyse/metadataanalyse.js';
 import { KATEGORIER } from '../konstanter.js';
@@ -10,7 +10,9 @@ import { besked, dialog } from '../kerne/dom.js';
 import { lagerfejl } from './sagsform.js';
 const UDFALD = { passer: 'Passer', afviger: 'Afviger', maaske: 'Kan have en forklaring', ukendt: 'Kan ikke sammenholdes' };
 export const analyse = (d, f, m) => d.analyser.find(a => a.fil === f.id && a.metode === m && a.sha256 === f.sha256);
-export function sammenholdFil(d, f) { const a = analyse(d, f, 'metadata'); return a ? sammenhold({ sag: d.sag, fotograf: d.personer.find(p => p.rolle === 'fotograf')?.navn || '', fil: f, meta: a.resultat, tzopslag: window.tzlookup }) : []; }
+// Den registrerede position gælder kun, så længe kildens tekst er den samme.
+export const paastaaetSted = d => laesKoordinater(d.sag.paastaaetSted) || d.steder.find(x => x.art === 'paastaaet' && (x.tekst || '') === (d.sag.paastaaetSted || '')) || null;
+export function sammenholdFil(d, f) { const a = analyse(d, f, 'metadata'); return a ? sammenhold({ sag: d.sag, fotograf: d.personer.find(p => p.rolle === 'fotograf')?.navn || '', fil: f, meta: a.resultat, tzopslag: window.tzlookup, sted: paastaaetSted(d) }) : []; }
 
 export async function gemFund(d, f, tekst, kategori, ekstra = {}) {
   const t = h('textarea', { rows: 5, value: tekst }), k = valgliste(KATEGORIER, kategori);

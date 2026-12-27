@@ -1,5 +1,6 @@
 // Automatiske journalposter gemmes som skabelon og henvisning. Navne slås op her, så de kan udelades i en anonym rapport.
 import { antal } from '../kerne/format.js';
+import { TJENESTER, SOEGETJENESTER } from '../kerne/tjenester.js';
 import { METODER } from '../analyse/forklaringer.js';
 export const FELTNAVNE = { titel: 'arbejdstitel', beskrivelse: 'beskrivelse', paastand: 'påstand', paastaaetTid: 'påstået tidspunkt', paastaaetSted: 'påstået sted', fotograf: 'påstået fotograf', kilde: 'kilde', kildetype: 'kildetype', modtaget: 'modtaget', modtagetVia: 'modtaget via', url: 'oprindelig URL', noter: 'egne noter', tags: 'tags', arbejdsstatus: 'status', gemOriginaler: 'lagring af originalfiler', gemMiniaturer: 'lagring af miniaturer' };
 const T = {
@@ -23,7 +24,11 @@ const T = {
   'analyse-brugt': (d, f) => `${METODER[d.metode]?.navn || 'Analyse'} brugt på ${f(d.fil)}`,
   'ocr': (d, f) => `Tekst læst i ${f(d.fil)} med Tesseract.js 7.0.0`,
   'udsnit-gemt': (d, f) => `Markering gemt i ${f(d.fil)}`, 'udsnit-slettet': (d, f) => `Markering slettet i ${f(d.fil)}`,
-  'ekstern-soegning': d => `Ekstern søgning efter ${d.art === 'tekst' ? 'læst tekst' : 'billede'} åbnet hos ${d.tjeneste}`,
+  'ekstern-soegning': d => `Ekstern søgning efter ${{ tekst: 'læst tekst', adresse: 'billedadresse' }[d.art] || 'billede'} åbnet hos ${d.tjeneste}`,
+  'ekstern-opslag': d => `${{ sted: 'Sted søgt', vejr: 'Vejr hentet', kort: 'Kort vist' }[d.art] || 'Opslag foretaget'} hos ${d.tjeneste}`, 'position-aabnet': d => `Position åbnet hos ${d.tjeneste}`,
+  'tjeneste-husket': d => `Tilladelse husket for denne undersøgelse: ${(TJENESTER[d.tjeneste] || SOEGETJENESTER[d.tjeneste])?.navn || d.tjeneste}`, 'tjenester-glemt': () => 'Tilladelser til eksterne tjenester tilbagekaldt',
+  'soegefund-registreret': () => 'Fund fra billedsøgning registreret', 'soegefund-rettet': () => 'Fund fra billedsøgning rettet', 'soegefund-slettet': () => 'Et fund fra billedsøgning blev slettet',
+  'sted-gemt': d => (d.art === 'kendetegn' ? 'Geografisk kendetegn' : d.art === 'paastaaet' ? 'Påstået position' : 'Position') + (d.nyt ? ' registreret' : ' rettet'), 'sted-slettet': d => (d.art === 'kendetegn' ? 'Et geografisk kendetegn' : 'En position') + ' blev slettet',
   'eksporteret': d => 'Undersøgelsen eksporteret som JSON' + (d.originaler ? ' med originalfiler' : ' uden originalfiler'),
   'importeret': () => 'Undersøgelsen importeret fra JSON', 'gemt-permanent': () => 'Midlertidig undersøgelse gemt permanent',
   'post-slettet': () => 'En manuel journalpost blev slettet',

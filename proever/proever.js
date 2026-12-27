@@ -149,7 +149,7 @@ const proever = {
   },
 };
 
-const log = [];
+const log = [], egneKald = new Set(); // kald, brugeren selv har startet med vejrknappen
 function raekke(sted, navn) { const r = document.createElement('tr'); for (const t of [navn, 'Kører', '', '']) { const d = document.createElement('td'); d.textContent = t; r.append(d); } sted.append(r); return r.children; }
 async function koer(sted, navn, fn) {
   const c = raekke(sted, navn), t = performance.now(); let ok = true, tekst;
@@ -161,13 +161,13 @@ const id = i => document.getElementById(i);
 id('alle').onclick = async () => {
   id('alle').disabled = true; id('ud').replaceChildren(); log.length = 0;
   for (const [n, f] of Object.entries(proever)) await koer(id('ud'), n, f);
-  await koer(id('ud'), 'Ingen eksterne kald fra siden', async () => { const x = performance.getEntriesByType('resource').map(r => r.name).filter(u => /^https?:/.test(u) && !u.startsWith(location.origin)); krav(!x.length, x.join(', ')); return `crossOriginIsolated: ${window.crossOriginIsolated}`; });
+  await koer(id('ud'), 'Ingen eksterne kald fra siden', async () => { const x = performance.getEntriesByType('resource').map(r => r.name).filter(u => !egneKald.has(u)).filter(u => /^https?:/.test(u) && !u.startsWith(location.origin)); krav(!x.length, x.join(', ')); return `crossOriginIsolated: ${window.crossOriginIsolated}`; });
   window.__log = log; id('alle').disabled = false; id('kopi').disabled = false;
 };
 id('kopi').onclick = async () => { await navigator.clipboard.writeText(navigator.userAgent + '\n' + log.map(l => `${l.ok ? 'OK' : 'FEJL'}\t${l.navn}\t${l.ms} ms\t${l.tekst}`).join('\n')); id('kopi').textContent = 'Kopieret'; };
 id('net').onclick = async () => {
   id('net').disabled = true; id('netud').replaceChildren();
-  const j = async u => { const r = await fetch(u); if (!r.ok) throw Error('HTTP ' + r.status); return r.json(); };
+  const j = async u => { egneKald.add(u); const r = await fetch(u); if (!r.ok) throw Error('HTTP ' + r.status); return r.json(); };
   await koer(id('netud'), 'Open-Meteo', async () => { const d = await j('https://archive-api.open-meteo.com/v1/archive?latitude=55.23&longitude=11.76&start_date=2024-06-21&end_date=2024-06-21&hourly=temperature_2m,cloud_cover&timezone=Europe%2FCopenhagen'); return `Kl. 13: ${d.hourly.temperature_2m[13]} °C, skydække ${d.hourly.cloud_cover[13]} %, gitterpunkt ${d.latitude} ${d.longitude}`; });
   await koer(id('netud'), 'DMI', async () => { const d = await j('https://opendataapi.dmi.dk/v2/metObs/collections/observation/items?bbox=11.2,55.0,12.2,55.5&datetime=2024-06-21T11:00:00Z/2024-06-21T11:10:00Z&parameterId=temp_dry&limit=20'); return `${d.numberReturned} observationer: ` + d.features.map(f => `station ${f.properties.stationId} ${f.properties.value} °C`).join(', '); });
   id('net').disabled = false;

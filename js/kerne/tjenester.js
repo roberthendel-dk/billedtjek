@@ -1,0 +1,14 @@
+// Billedsøgning sker altid i en ny fane, hvor brugeren selv indsætter billedet. Appen sender intet.
+export const SOEGETJENESTER = {
+  google: { navn: 'Google Billeder', url: 'https://images.google.com/', billede: 'Klik på kameraet i søgefeltet, og indsæt med Cmd+V eller Ctrl+V.', adresse: 'Klik på kameraet, og indsæt adressen i linkfeltet.', styrke: 'God til steder, bygninger og genstande.' },
+  bing: { navn: 'Bing Billeder', url: 'https://www.bing.com/images', billede: 'Klik på kameraet i søgefeltet, og indsæt med Cmd+V eller Ctrl+V.', adresse: 'Klik på kameraet, og indsæt adressen.', styrke: 'Finder ofte lignende motiver.' },
+  tineye: { navn: 'TinEye', url: 'https://tineye.com/', billede: 'Indsæt med Cmd+V eller Ctrl+V på forsiden. Sortér derefter efter ældste.', adresse: 'Indsæt adressen i feltet. Sortér derefter efter ældste.', styrke: 'Finder samme billede, ikke lignende motiver.' },
+  yandex: { navn: 'Yandex Images', url: 'https://yandex.com/images/', billede: 'Klik på kameraet i søgefeltet, og indsæt med Cmd+V eller Ctrl+V.', adresse: 'Klik på kameraet, og indsæt adressen.', styrke: 'Dækker russisksprogede sider bedre end de andre. Tjenesten er russisk.' },
+};
+// De eksterne tjenester, appen kan kontakte, og hvad de får at vide.
+export const TJENESTER = {
+  kort: { navn: 'OpenStreetMap, kort', vaerter: ['https://tile.openstreetmap.org'], sender: 'Hvilket udsnit af kortet du ser på. Det kan afsløre det sted, du undersøger.' },
+  sted: { navn: 'OpenStreetMap, stedssøgning', vaerter: ['https://nominatim.openstreetmap.org'], sender: 'Den tekst, du søger efter.' },
+  dmi: { navn: 'DMI', vaerter: ['https://opendataapi.dmi.dk'], sender: 'Stedet, afrundet til ca. 1 km, som midten af et søgeområde samt dato og tidspunkt.' },
+  openmeteo: { navn: 'Open-Meteo', vaerter: ['https://archive-api.open-meteo.com', 'https://customer-archive-api.open-meteo.com'], sender: 'Stedets koordinater med to decimaler (ca. 1 km) samt datoen.' },
+};

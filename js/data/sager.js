@@ -47,6 +47,7 @@ export async function ret(sag, felter, personer = []) {
     if (!p.navn) ops.push({ lager: 'personer', slet: g.id }); else ops.push({ lager: 'personer', post: { ...(g || { id: nytId('per'), sag: sag.id }), ...p } });
   }
   if (!navne.length) return sag;
+  if (ny.fortrolig) delete ny.tjenester;
   if (!!ny.fortrolig !== !!sag.fortrolig) {
     ops.push(post(sag.id, ny.fortrolig ? 'fortrolig-til' : 'fortrolig-fra'));
   }
@@ -71,9 +72,18 @@ export async function skrivAnalyse(sag, fil, a, poster) {
 }
 export async function skrivUdsnit(sag, u, blob) { const nyt = !!blob, ops = [{ lager: 'udsnit', post: { ...u, sag: sag.id } }]; if (blob && sag.gemMiniaturer !== false) ops.push({ lager: 'binaere', post: { id: 'uds:' + u.id, sag: sag.id, art: 'uds', blob } }); if (nyt) ops.push(post(sag.id, 'udsnit-gemt', { fil: u.fil })); await gem(lager(sag), ops, { roer: sag.id }); }
 export async function sletUdsnit(sag, u) { await gem(lager(sag), [{ lager: 'udsnit', slet: u.id }, { lager: 'binaere', slet: 'uds:' + u.id }, post(sag.id, 'udsnit-slettet', { fil: u.fil })], { roer: sag.id }); }
+// Søgefund og steder. blob er et skærmbillede: en ny Blob, null for at slette, undefined for uændret.
+export async function skrivSoegefund(sag, x, blob) { const nyt = !x.id, id = x.id || nytId('soe'), ops = [{ lager: 'soegefund', post: { tid: Date.now(), ...x, id, sag: sag.id, skaermbillede: blob === undefined ? !!x.skaermbillede : !!blob } }]; if (blob) ops.push({ lager: 'binaere', post: { id: 'skd:' + id, sag: sag.id, art: 'skd', blob } }); if (blob === null) ops.push({ lager: 'binaere', slet: 'skd:' + id }); ops.push(post(sag.id, nyt ? 'soegefund-registreret' : 'soegefund-rettet')); await gem(lager(sag), ops, { roer: sag.id }); }
+export async function sletSoegefund(sag, x) { await gem(lager(sag), [{ lager: 'soegefund', slet: x.id }, { lager: 'binaere', slet: 'skd:' + x.id }, post(sag.id, 'soegefund-slettet')], { roer: sag.id }); }
+export async function skrivSted(sag, x) { const nyt = !x.id; await gem(lager(sag), [{ lager: 'steder', post: { tid: Date.now(), ...x, id: x.id || nytId('ste'), sag: sag.id } }, post(sag.id, 'sted-gemt', { art: x.art, nyt })], { roer: sag.id }); }
+export async function sletSted(sag, x) { const ops = [{ lager: 'steder', slet: x.id }, post(sag.id, 'sted-slettet', { art: x.art })]; for (const k of await hentAlle('steder', sag.id)) if (k.sted === x.id) ops.push({ lager: 'steder', post: { ...k, sted: null } }); await gem(lager(sag), ops, { roer: sag.id }); }
+// Husker, at brugeren har sagt ja til en tjeneste i denne sag. Følger ikke med i eksport.
+export async function huskTjeneste(id, tjeneste) { const s = await hentSag(id); if (s.tjenester?.includes(tjeneste)) return; await gem(lager(s), [post(id, 'tjeneste-husket', { tjeneste })], { sag: { ...s, tjenester: [...s.tjenester || [], tjeneste] } }); }
+export async function glemTjenester(id) { const s = await hentSag(id); if (!s.tjenester?.length) return; await gem(lager(s), [post(id, 'tjenester-glemt')], { sag: { ...s, tjenester: [] } }); }
 export async function fjernFil(sag, fil, skabelon = 'fil-fjernet') {
   const afledt = (await hentAlle('analyser', sag.id)).filter(a => a.fil === fil.id).map(a => ({ lager: 'analyser', slet: a.id }));
   for (const u of await hentAlle('udsnit', sag.id)) if (u.fil === fil.id) afledt.push({ lager: 'udsnit', slet: u.id }, { lager: 'binaere', slet: 'uds:' + u.id });
+  for (const l of ['soegefund', 'steder']) for (const x of await hentAlle(l, sag.id)) if (x.fil === fil.id) afledt.push({ lager: l, post: { ...x, fil: null } });
   await gem(lager(sag), [{ lager: 'filer', slet: fil.id }, { lager: 'binaere', slet: 'min:' + fil.id }, { lager: 'binaere', slet: 'org:' + fil.id }, ...afledt, post(sag.id, skabelon, { sha: fil.sha256?.slice(0, 12) || null })], { roer: sag.id });
   originaler.delete(fil.id);
 }
@@ -103,7 +113,7 @@ export async function sletSag(id) {
 }
 export async function gemPermanent(sag) {
   const ops = [post(sag.id, 'gemt-permanent')];
-  for (const n of LAGRE) for (const p of await hukommelse.alle(n, sag.id)) if (n !== 'binaere' || (p.art === 'org' ? sag.gemOriginaler : sag.gemMiniaturer !== false)) ops.push({ lager: n, post: p });
+  for (const n of LAGRE) for (const p of await hukommelse.alle(n, sag.id)) if (n !== 'binaere' || (p.art === 'org' ? sag.gemOriginaler : p.art === 'skd' || sag.gemMiniaturer !== false)) ops.push({ lager: n, post: p });
   const ny = { ...sag, sagsnummer: null, aendret: Date.now() };
   await gem(idb, ops, { sag: ny, nyt: true }); await hukommelse.sletSag(sag.id); return ny;
 }
