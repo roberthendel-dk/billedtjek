@@ -64,8 +64,14 @@ export async function skrivFil(sag, fil, { miniature, original, poster = [] } = 
   if (original && sag.gemOriginaler) ops.push(binaer('org', fil, original));
   await gem(lager(sag), ops, { roer: sag.id });
 }
+// Gemmer resultatet af en analyse. En ny kørsel af samme metode på samme fil erstatter den gamle; journalen bevarer sporet.
+export async function skrivAnalyse(sag, fil, a, poster) {
+  const g = (await hentAlle('analyser', sag.id)).find(x => x.fil === fil.id && x.metode === a.metode);
+  await gem(lager(sag), [{ lager: 'analyser', post: { id: g?.id || nytId('ana'), sag: sag.id, fil: fil.id, sha256: fil.sha256, tid: Date.now(), ...a } }, ...poster.map(p => post(sag.id, ...p))], { roer: sag.id });
+}
 export async function fjernFil(sag, fil, skabelon = 'fil-fjernet') {
-  await gem(lager(sag), [{ lager: 'filer', slet: fil.id }, { lager: 'binaere', slet: 'min:' + fil.id }, { lager: 'binaere', slet: 'org:' + fil.id }, post(sag.id, skabelon, { sha: fil.sha256?.slice(0, 12) || null })], { roer: sag.id });
+  const afledt = (await hentAlle('analyser', sag.id)).filter(a => a.fil === fil.id).map(a => ({ lager: 'analyser', slet: a.id }));
+  await gem(lager(sag), [{ lager: 'filer', slet: fil.id }, { lager: 'binaere', slet: 'min:' + fil.id }, { lager: 'binaere', slet: 'org:' + fil.id }, ...afledt, post(sag.id, skabelon, { sha: fil.sha256?.slice(0, 12) || null })], { roer: sag.id });
   originaler.delete(fil.id);
 }
 export async function hentOriginal(fil) {

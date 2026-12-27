@@ -1,8 +1,9 @@
 // Styrer filanalysen: kø, afbrydelse, resultater og journal.
 import * as S from '../data/sager.js';
 import { script } from '../kerne/dom.js';
+import { koerMetadata } from './metadataanalyse.js';
 import { lavMiniature } from './miniature.js';
-export const ANALYSEVERSION = 1;
+export const ANALYSEVERSION = 2;
 export const igang = new Map(); // filens ID → { trin, andel, afbryd }
 let koe = Promise.resolve();
 
@@ -28,18 +29,23 @@ async function analyser(sag, post, fil) {
     Object.assign(igang.get(post.id), { trin: 'Laver miniature', andel: null, afbryd: null }); S.meld('fremdrift', post.id);
     const mini = await lavMiniature(fil, r), meta = r.type === 'image' && fil.size <= 256e6 ? await metadataoversigt(fil) : null, dub = await S.findDubletter(r.sha256, post.id);
     const nu = (await S.hentAlle('filer', sag.id)).find(f => f.id === post.id) || post; // kan være rettet imens
-    resultat = { ...nu, format: r.format, type: r.type, mime: r.mime, endelser: r.endelser, forklaring: r.forklaring, sha256: r.sha256, teknik: r.teknik, metadata: meta, visning: { afkoder: mini.afkoder, grund: mini.grund }, status: 'faerdig', analyseret: Date.now(), analyseversion: ANALYSEVERSION }; delete resultat.fejl;
+    resultat = { ...nu, format: r.format, type: r.type, mime: r.mime, endelser: r.endelser, forklaring: r.forklaring, sha256: r.sha256, teknik: r.teknik, c2pamaerke: r.c2pamaerke, metadata: meta, visning: { afkoder: mini.afkoder, grund: mini.grund }, status: 'faerdig', analyseret: Date.now(), analyseversion: ANALYSEVERSION }; delete resultat.fejl;
     const poster = [['fil-analyseret', { fil: post.id, vaerktoejer: ['VERIFIKATION filanalyse ' + ANALYSEVERSION, r.type === 'video' && 'mediainfo.js 0.3.9', meta && 'ExifReader 4.59.0'].filter(Boolean) }]];
     if (r.endelser && !r.endelser.includes(post.endelse)) poster.push(['fil-endelse', { fil: post.id, endelse: post.endelse, format: r.format }, { kategori: 'uoverensstemmelse' }]);
     if (r.teknik.afkortet) poster.push(['fil-afkortet', { fil: post.id }, { kategori: 'teknisk' }]);
     const andre = new Set(dub.map(d => d.sag)); andre.delete(sag.id); if (andre.size) poster.push(['fil-dublet', { fil: post.id, antal: andre.size }, { kategori: 'teknisk' }]);
     await S.skrivFil(await S.hentSag(sag.id), resultat, { miniature: mini.blob, original: fil, poster });
+    Object.assign(igang.get(post.id), { trin: 'Læser metadata' }); S.meld('fremdrift', post.id); await metadata(sag, resultat, fil);
   } catch (e) {
     if (!(await S.hentSag(sag.id))) return;
     if (!resultat) try { await S.skrivFil(sag, { ...post, status: e.afbrudt ? 'afbrudt' : 'fejl', fejl: e.afbrudt ? null : e.message }, { poster: e.afbrudt ? [] : [['fil-fejl', { fil: post.id }]] }); } catch { /* vist i toppen */ }
     if (!e.afbrudt) S.meld('besked', { fejl: true, tekst: `${fil.name}: ${e.message}` });
   } finally { igang.delete(post.id); S.meld('data', sag.id); }
 }
+// Metadata er et selvstændigt trin. Går det galt, er filanalysen stadig gyldig, og fejlen vises.
+async function metadata(sag, post, fil) { try { await koerMetadata(sag, post, fil); } catch (e) { S.meld('besked', { fejl: true, tekst: `Metadata i ${post.navn} kunne ikke læses: ${e.message}` }); } }
+// Læser metadata igen, for eksempel for filer analyseret med en ældre version af appen.
+export function laesMetadata(sag, post) { const f = S.originaler.get(post.id); if (!f || igang.has(post.id)) return; if (post.c2pamaerke === undefined) return genstart(sag, post); igang.set(post.id, { trin: 'Læser metadata', andel: null, afbryd: null }); koe = koe.then(() => metadata(sag, post, f)).finally(() => { igang.delete(post.id); S.meld('data', sag.id); }); S.meld('data', sag.id); }
 const start = (sag, post, fil) => { igang.set(post.id, { trin: 'Venter', andel: null, afbryd: null }); koe = koe.then(() => analyser(sag, post, fil)); };
 
 export async function tilfoejFiler(sag, filer, materiale = 'ukendt') {

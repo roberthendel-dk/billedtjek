@@ -2,7 +2,7 @@
 
 Webapp, der hjælper journalister med at undersøge billeder og videoer. Alt arbejde foregår i browseren. Udviklet af RH.
 
-**Version 0.1.0 (fase 1 af 7).** Du kan oprette undersøgelser, få filer analyseret automatisk, føre journal, søge i arkivet samt eksportere og importere. Metadata, billedforensik, video, billedsøgning, kort, AI-modul og rapport er ikke bygget endnu og vises derfor ikke i appen.
+**Version 0.2.0 (fase 2 af 7).** Du kan oprette undersøgelser, få filer analyseret automatisk, holde metadata op mod kildens oplysninger, kontrollere digitale signaturer, føre journal, søge i arkivet samt eksportere og importere. Billedforensik, video, billedsøgning, kort, AI-modul og rapport er ikke bygget endnu og vises derfor ikke i appen.
 
 ## Udgivelse på GitHub Pages
 
@@ -23,6 +23,14 @@ Alle projekter på `roberthendel-dk.github.io` deler browserlager og kan teknisk
 ## Sikkerhedskopi
 
 Undersøgelser ligger kun i den browser, du bruger. Lageret er ikke krypteret, og browseren kan slette det. Tryk **Eksportér** på undersøgelsens overblik, og gem filen et sikkert sted. JSON-filen er heller ikke krypteret.
+
+## Opdatering af tillidslister til digitale signaturer
+
+1. Hent `C2PA-TRUST-LIST.pem` og `C2PA-TSA-TRUST-LIST.pem` fra mappen `trust-list` i `github.com/c2pa-org/conformance-public`.
+2. Læg dem i `vendor/c2pa/`, og ret `LISTEDATO` i `js/analyse/c2pa.js`.
+3. Hæv tallet i `CACHE` i `sw.js`.
+
+Gør det gerne hver tredje måned. Filerne med `ITL-` er den ældre liste og opdateres ikke længere.
 
 ## Når appen ændres
 

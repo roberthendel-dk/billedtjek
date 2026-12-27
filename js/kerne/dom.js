@@ -3,6 +3,7 @@ const NS = 'http://www.w3.org/2000/svg';
 export const IKONER = {
   overblik: 'M4 5h7v6H4zM13 5h7v3h-7zM13 11h7v8h-7zM4 14h7v5H4z', ny: 'M12 5v14M5 12h14', mine: 'M4 7h6l2 2h8v10H4z',
   journal: 'M6 4h12v16H6zM9 8h6M9 12h6M9 16h3', indstillinger: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',
+  metadata: 'M5 5h9l5 5v9H5zM8 13h8M8 16h5',
   menu: 'M4 7h16M4 12h16M4 17h16', laas: 'M7 11h10v9H7zM9 11V8a3 3 0 0 1 6 0v3', fil: 'M6 3h8l4 4v14H6zM14 3v4h4', video: 'M4 6h16v12H4zM10 9.5v5l4-2.5z',
 };
 export function ikon(navn) {

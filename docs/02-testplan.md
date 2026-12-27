@@ -42,12 +42,30 @@ Kørt i Chromium 159 med `test/browser.mjs`: **37 af 37 bestået**, heraf 15 tes
 | Skærmlæser | Ikke gennemført, kræver manuel prøve |
 | Firefox, Safari og GitHub Pages | Ikke gennemført, se nedenfor |
 
+## Udført i fase 2
+
+Kørt i Chromium 159: **58 af 58 bestået**, heraf 33 test af programlogikken.
+
+| Område | Status |
+|---|---|
+| Metadata skrevet med ExifTool 13.71 læses ens (kamera, objektiv, tid, GPS, IPTC, XMP) | Bestået |
+| Rigtigt iPhone 13-billede svarer til ExifTool | Bestået |
+| Video med Apple-metadata: tid med zone, GPS og model | Bestået på fil lavet med FFmpeg |
+| Tidszoner, sommertid, marginer, afstand, fotograf, modtagelse, kameraets ur mod GPS | Bestået |
+| Indlejret miniature med sorte kanter og miniature af et andet udsnit | Bestået |
+| Alle fem C2PA-tilstande samt AI helt og delvist | Bestået |
+| Rigtige signerede filer fra Adobe, uden eksterne kald | Bestået |
+| Eksport og import med analyser, afvisning af ugyldige analyser | Bestået |
+| Signatur fra en udsteder på C2PA's nuværende liste | Ikke gennemført, testfil mangler |
+| Metadata fra rigtige Canon-, Nikon-, Sony- og Android-filer | Ikke gennemført, testfiler mangler |
+| Rigtige iPhone-videoer | Ikke gennemført, testfil mangler |
+
 ## Manuel prøve
 
 1. Slå GitHub Pages til: Settings → Pages → Deploy from a branch → `main` og `/ (root)`.
 2. Åbn `https://roberthendel-dk.github.io/billedtjek/proever/` i Safari, Firefox og Chrome.
 3. Tryk **Kør alle lokale prøver**, vent, og tryk **Kopiér resultat**.
-4. Åbn `test.html` samme sted. Den skal ende med "Alle 15 test er bestået".
+4. Åbn `test.html` samme sted. Den skal ende med "Alle 33 test er bestået".
 5. Tryk **Prøv Open-Meteo og DMI**, og notér resultatet.
 
 ## Kommende faser
@@ -62,4 +80,4 @@ Kørt i Chromium 159 med `test/browser.mjs`: **37 af 37 bestået**, heraf 15 tes
 | 6 | Bløde indikationer udløser aldrig et statusforslag, importeret tekst vises aldrig som HTML |
 | 7 | Unikke testord findes ikke i den anonymiserede PDF, hel fortrolig sag uden ét eksternt kald, offlinebrug |
 
-Testfiler laves med `python3 test/lav-testfiler.py`. Facit ligger i `test/filer/facit.json`. Filerne `c2pa-*.jpg` er officielle testfiler fra `contentauth/c2pa-rs` (MIT eller Apache-2.0).
+Testfiler laves med `python3 test/lav-testfiler.py`. Facit ligger i `test/filer/facit.json`. Filerne `c2pa-*.jpg` er officielle testfiler fra `contentauth/c2pa-rs` (MIT eller Apache-2.0). Filerne `rigtig-*` kommer fra `contentauth/example-assets` (MIT). Filerne `signeret-*` er lavet med C2PA-projektets offentlige testcertifikat.

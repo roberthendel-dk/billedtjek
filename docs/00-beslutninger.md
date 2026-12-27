@@ -41,7 +41,7 @@ Kørt i Chromium 159 på Linux fra undermappen `/billedtjek/` over HTTPS, uden s
 
 En service worker kan blive genstartet af browseren og glemmer så sin tilstand. Derfor **spærrer den som udgangspunkt alt eksternt** og åbner kun for navngivne tjenester, efter at siden har givet besked. Glemmer den tilstanden, er resultatet spærret, ikke åbent. Er service workeren ikke aktiv i en fortrolig sag, startes C2PA, FFmpeg og Tesseract ikke.
 
-**B-04 C2PA.** `remoteManifestFetch` er slået **til** som standard i biblioteket og sættes altid til `false`. `ocspFetch` sættes også til `false`. En testfil med eksternt manifest gav adressen, men intet kald. Den vises som "Kunne ikke undersøges: signaturen ligger på en ekstern adresse", og brugeren kan vælge at hente den. Biblioteket kræver HTTPS, når dets worker ligger i en fil, så lokal udvikling skal også ske over HTTPS. Tillidslisterne er hentet 27.12.2026 fra `c2pa-org/conformance-public`. **Tilstanden "gyldig og betroet" er ikke prøvet**, fordi ingen af testfilerne er signeret af en udsteder på listen. En sådan fil skal findes i fase 2.
+**B-04 C2PA.** `remoteManifestFetch` er slået **til** som standard i biblioteket og sættes altid til `false`. `ocspFetch` sættes også til `false`. En testfil med eksternt manifest gav adressen, men intet kald. Den vises som "Kunne ikke undersøges: signaturen ligger på en ekstern adresse", og brugeren kan vælge at hente den. Biblioteket kræver HTTPS, når dets worker ligger i en fil, så lokal udvikling skal også ske over HTTPS. Tillidslisterne er hentet 27.12.2026 fra `c2pa-org/conformance-public`. Tilstanden "gyldig og betroet" blev prøvet i fase 2, se B-20 og B-21.
 
 **B-05 Licens.** Projektet udgives under GPL-3.0-or-later, fordi FFmpegs kerne er GPL-2.0-or-later. Godkendt 27.12.2026.
 
@@ -78,6 +78,26 @@ Modulet viser "Ingen lokal detektor er tilgængelig". Metadata, C2PA, tjekliste 
 **B-17 Store filer.** Billeder over 256 MB får kun undersøgt format og fingeraftryk. Videoer læses i bidder. Eksport af originalfiler i JSON er begrænset til 300 MB.
 
 **B-18 Midlertidige sager** får først sagsnummer, når de gemmes permanent.
+
+### Fase 2
+
+**B-19 C2PA-biblioteket kan kontakte en Adobe-server.** Filer med en tilknyttet identitet (CAWG) udløser et opslag hos `connected-identities.identity.adobe.com`, selv om `remoteManifestFetch` og `ocspFetch` er slået fra. Det viste sig først med en rigtig fil. Biblioteket kører derfor bag en lås i sin egen worker (`workers/netlaas.js`), som kun tillader appens egne filer. Service workeren er et ekstra lag. **Samme lås skal bruges til Tesseract og FFmpeg.** Et spærret identitetsopslag gør ikke i sig selv en gyldig signatur ugyldig i appen.
+
+**B-20 To tillidslister, holdt adskilt.** Først kontrolleres mod C2PA's nuværende liste. Er signaturen gyldig, men ukendt, kontrolleres mod den ældre liste, som blev frosset 1. januar 2026. Resultatet viser, hvilken liste der gav udslaget. Den ældre liste er hentet fra `contentauth/verify-site` 27.12.2026.
+
+**B-21 Betroet er prøvet på to måder:** med Adobes rigtige Firefly-billede mod den ældre liste og med C2PA-projektets testcertifikat som ekstra anker i testen. Der er **ikke** fundet en frit tilgængelig fil fra en udsteder på den nuværende liste.
+
+**B-22 Udløbet certifikat.** Er certifikatet det eneste problem, og passer filens indhold med manifestet, siger appen det særskilt. Tilstanden er stadig "ugyldig", som C2PA foreskriver. Det gælder for eksempel projektets eget eksempelbillede fra ChatGPT.
+
+**B-23 Biblioteket hentes først ved behov.** Alle C2PA-manifester begynder med en fast byterække. Findes den ikke, og henviser XMP ikke til et eksternt manifest, vises "Ingen signatur fundet" uden at hente 9 MB.
+
+**B-24 Sammenholdelse af tid.** Er kun den ene tidszone kendt, sammenlignes tiderne, som de står, og en forskel på op til 14 timer vises som "Kan have en forklaring". Margen: 5 minutter ved præcist klokkeslæt, 2 timer ved omtrentligt klokkeslæt og 1 dag ved omtrentlig dato.
+
+**B-25 Sammenholdelse af sted** kræver koordinater. Tekst som "Havnegade, Næstved" måles først, når stedssøgning kommer i fase 4. Under 1 km regnes som match.
+
+**B-26 AI i metadata** vises kun ud fra konkrete felter, der navngives. Generatornavne søges kun i softwarefelter, så en fotograf ved navn Sora ikke giver udslag.
+
+**B-27 Indlejret miniature** gemmes ikke. Kun den målte lighed gemmes, og selve miniaturen vises, mens originalen er åben.
 
 ## 3. Kendte risici
 

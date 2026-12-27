@@ -6,11 +6,14 @@ import { forhold } from '../analyse/filformat.js';
 import { posttekst } from '../data/journaltekst.js';
 import { erFortrolig, sikkerUrl } from '../kerne/netvaerk.js';
 import { bekraeft, besked } from '../kerne/dom.js';
+import { sammenholdFil, analyse } from './metadata.js';
 import { dropzone, lagerfejl } from './sagsform.js';
 
-function mangler({ sag, filer, personer, journal }, gaa) {
-  const r = [], f = (t, b, k, fn) => r.push({ t, b, k, fn }), ret = () => gaa('ret');
+function mangler(d, gaa) {
+  const { sag, filer, personer, journal } = d, r = [], f = (t, b, k, fn) => r.push({ t, b, k, fn }), ret = () => gaa('ret');
   if (!filer.length) f('Tilføj materialet', 'Der er endnu ingen filer i undersøgelsen.');
+  const vis = x => () => { d.valgtFil = x.id; gaa('metadata'); }, afv = filer.map(x => [x, sammenholdFil(d, x).filter(y => y.udfald === 'afviger').map(y => y.titel.toLowerCase())]).filter(x => x[1].length); for (const [x, l] of afv.slice(0, 3)) f('Afklar uoverensstemmelse', `${x.navn}: ${l.join(', ')}.`, 'Se metadata', vis(x)); if (afv.length > 3) f('Flere uoverensstemmelser', F.antal(afv.length - 3, 'fil mere har', 'filer mere har') + ' afvigelser.', 'Se metadata', vis(afv[3][0]));
+  for (const x of filer) if (x.c2pamaerke && !analyse(d, x, 'c2pa')) f('Undersøg den digitale signatur', `${x.navn} har Content Credentials, som ikke er kontrolleret.`, 'Undersøg', vis(x));
   if (!sag.paastand) f('Beskriv påstanden', 'Uden den er der intet at kontrollere materialet imod.', 'Udfyld', ret);
   if (!personer.some(p => p.rolle === 'kilde')) f('Notér, hvor materialet kommer fra', 'Kilden er ikke registreret.', 'Udfyld', ret);
   if (filer.length && !filer.some(x => x.materiale === 'original')) f('Bed kilden om originalfilen', 'Ingen af filerne er registreret som original. Kopier mister ofte metadata.');
@@ -41,6 +44,7 @@ function filkort(d, f, gaa) {
   if (k) kn.append(knap('Afbryd', () => afbryd(f.id))); else {
     if (f.status !== 'faerdig' && S.originaler.has(f.id)) kn.append(knap('Kør analysen igen', () => genstart(sag, f)));
     if (!har) kn.append(knap('Vælg filen igen', async () => { const [x] = await vaelgFil('image/*,video/*,.' + f.endelse); if (x) gennemfoer(genvaelg(sag, f, x)); }));
+    if (d.analyser.some(a => a.fil === f.id)) kn.append(knap('Se metadata', () => { d.valgtFil = f.id; gaa('metadata'); }));
     kn.append(knap('Fjern', async () => { if (await bekraeft('Fjern filen?', `${f.navn} fjernes fra undersøgelsen. Filen på din computer røres ikke. Journalen noterer, at en fil er fjernet.`, 'Fjern', true)) gennemfoer(S.fjernFil(sag, f).then(() => S.meld('data', sag.id))); }, 't'));
   }
   el.append(miniature(f, 'Miniature af ' + f.navn), h('div', { class: 'filind' }, h('div', { class: 'filh' }, h('div', null, h('h3', null, f.navn), h('p', { class: 'dæmp' }, linje)), mat), noter, teknik, kn)); return el;

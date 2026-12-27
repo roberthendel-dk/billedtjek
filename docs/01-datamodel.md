@@ -8,7 +8,7 @@ IndexedDB `verifikation-data`, skemaversion 1. ID'er er `crypto.randomUUID()` me
 | `personer` | `per_` | Kilde, afsender, påstået fotograf | sag |
 | `filer` | `fil_` | Navn, format, endelse, MIME, størrelse, mål, SHA-256, filsystemets dato, status og tekniske oplysninger fra filanalysen | sag, sha256 |
 | `binaere` | `min:` eller `org:` + filens ID | Miniature eller original | sag |
-| `analyser` | `ana_` | Metode, version, parametre, resultat, sha256, grundlag, tid | sag, fil |
+| `analyser` | `ana_` | Fil, metode (`metadata` eller `c2pa`), version, værktøj, tillidslistens dato, resultat, sha256, tid. Højst én pr. fil og metode; en ny kørsel erstatter den gamle, og journalen bevarer sporet | sag |
 | `udsnit` | `uds_` | Fil, rektangel i billedets egne koordinater, note, evt. tidskode | sag, fil |
 | `soegefund` | `soe_` | Felterne i §11 | sag, publiceret |
 | `steder` | `ste_` | Type (fil, påstået, manuel), koordinater, præcision, kilde, kendetegn | sag |

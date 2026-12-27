@@ -5,7 +5,7 @@ Hentet fra npm 27.12.2026. `c2pa-web.js` og `pako.min.js` er samlet til én fil 
 | Mappe | Navn og version | Licens | Kilde |
 |---|---|---|---|
 | `vendor/exifreader/` | ExifReader 4.59.0 | MPL-2.0 | https://github.com/mattiasw/ExifReader |
-| `vendor/c2pa/` | @contentauth/c2pa-web 0.17.5 og C2PA-tillidslister | MIT | https://github.com/contentauth/c2pa-js og https://github.com/c2pa-org/conformance-public |
+| `vendor/c2pa/` | @contentauth/c2pa-web 0.17.5 og C2PA-tillidslister | MIT | https://github.com/contentauth/c2pa-js og https://github.com/c2pa-org/conformance-public. Den ældre liste (`ITL-`) er fra https://github.com/contentauth/verify-site |
 | `vendor/mediainfo/` | mediainfo.js 0.3.9 | BSD-2-Clause | https://github.com/buzz/mediainfo.js |
 | `vendor/ffmpeg/` | @ffmpeg/ffmpeg 0.13.0 og @ffmpeg/core 0.13.0 | MIT (ffmpeg) og GPL-2.0-or-later (kerne/) | https://github.com/ffmpegwasm/ffmpeg.wasm, også kildekode til kernen |
 | `vendor/tesseract/` | tesseract.js 7.0.0, tesseract.js-core 7.0.0, sprogdata dan og eng 1.0.0 | Apache-2.0, npm-pakkerne med sprogdata angiver MIT | https://github.com/naptha/tesseract.js |
@@ -22,6 +22,9 @@ Hentet fra npm 27.12.2026. `c2pa-web.js` og `pako.min.js` er samlet til én fil 
 ```
 95df1be27ad4a45f498855baadd2050de1e3e0aa04ed2a23fc3ff79c60fa4ca3  vendor/c2pa/C2PA-TRUST-LIST.pem
 619fc492f0784279d4b13894fadba0ff3c37b734e3d80e28e84774acd332b938  vendor/c2pa/C2PA-TSA-TRUST-LIST.pem
+dfe328032e56f98b83f27f48a3642314124568b9f71ff471dffabf9b307c65d5  vendor/c2pa/ITL-allowed.pem
+db57e50b9bd4e4c786cbb91f38fd85e2af6a9d5412438a8cddcc42688df07ae5  vendor/c2pa/ITL-anchors.pem
+1044c30a906b0c9cbe28b4a4c0002ca56a718f0ae22b9af83238543a07d0e718  vendor/c2pa/ITL-store.cfg
 965978c332ecabd724dbfd0429da5a35e4609d803d1900b3e72e66e3776f696c  vendor/c2pa/c2pa-web.js
 9d5211fdf3722864c2fb8c66cb7f4d8ce4c22eb0c27092bb5b1b4df3cf39ed1b  vendor/c2pa/c2pa_bg.wasm
 45162c40ac14021630ce67928feb338ad1ff6c31dceb3a3bebde946d0dc83b2d  vendor/c2pa/c2pa_worker.js
