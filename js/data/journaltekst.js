@@ -1,5 +1,6 @@
 // Automatiske journalposter gemmes som skabelon og henvisning. Navne slås op her, så de kan udelades i en anonym rapport.
 import { antal } from '../kerne/format.js';
+import { METODER } from '../analyse/forklaringer.js';
 export const FELTNAVNE = { titel: 'arbejdstitel', beskrivelse: 'beskrivelse', paastand: 'påstand', paastaaetTid: 'påstået tidspunkt', paastaaetSted: 'påstået sted', fotograf: 'påstået fotograf', kilde: 'kilde', kildetype: 'kildetype', modtaget: 'modtaget', modtagetVia: 'modtaget via', url: 'oprindelig URL', noter: 'egne noter', tags: 'tags', arbejdsstatus: 'status', gemOriginaler: 'lagring af originalfiler', gemMiniaturer: 'lagring af miniaturer' };
 const T = {
   'sag-oprettet': d => d.midlertidig ? 'Midlertidig undersøgelse oprettet' : 'Undersøgelse oprettet',
@@ -19,6 +20,10 @@ const T = {
   'metadata-laest': (d, f) => d.antal ? `Metadata læst i ${f(d.fil)}` : `Metadata undersøgt i ${f(d.fil)}. Ingen af de prioriterede oplysninger findes`,
   'metadata-ai': (d, f) => `Metadata i ${f(d.fil)} indeholder oplysninger om AI (${d.felter.join(', ')}). Oplysningen er ikke signeret og kan være tilføjet eller ændret af enhver`,
   'c2pa': (d, f) => `Digital signatur undersøgt i ${f(d.fil)}: ${{ betroet: 'gyldig og betroet', gyldig: 'gyldig, ukendt tillidsstatus', ugyldig: 'ugyldig', ingen: 'ingen signatur fundet', ukendt: 'kunne ikke undersøges' }[d.tilstand] || 'ukendt'}`,
+  'analyse-brugt': (d, f) => `${METODER[d.metode]?.navn || 'Analyse'} brugt på ${f(d.fil)}`,
+  'ocr': (d, f) => `Tekst læst i ${f(d.fil)} med Tesseract.js 7.0.0`,
+  'udsnit-gemt': (d, f) => `Markering gemt i ${f(d.fil)}`, 'udsnit-slettet': (d, f) => `Markering slettet i ${f(d.fil)}`,
+  'ekstern-soegning': d => `Ekstern søgning efter ${d.art === 'tekst' ? 'læst tekst' : 'billede'} åbnet hos ${d.tjeneste}`,
   'eksporteret': d => 'Undersøgelsen eksporteret som JSON' + (d.originaler ? ' med originalfiler' : ' uden originalfiler'),
   'importeret': () => 'Undersøgelsen importeret fra JSON', 'gemt-permanent': () => 'Midlertidig undersøgelse gemt permanent',
   'post-slettet': () => 'En manuel journalpost blev slettet',

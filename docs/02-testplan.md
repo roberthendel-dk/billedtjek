@@ -60,12 +60,31 @@ Kørt i Chromium 159: **58 af 58 bestået**, heraf 33 test af programlogikken.
 | Metadata fra rigtige Canon-, Nikon-, Sony- og Android-filer | Ikke gennemført, testfiler mangler |
 | Rigtige iPhone-videoer | Ikke gennemført, testfil mangler |
 
+## Udført i fase 3
+
+Kørt i Chromium 159: **71 af 71 bestået**, heraf 40 test af programlogikken.
+
+| Område | Status |
+|---|---|
+| Kopieret område findes inden for 16 pixels. Ingen fund i tre rigtige, uændrede fotos | Bestået |
+| Område gemt i kvalitet 56 findes i en fil gemt i kvalitet 90 | Bestået |
+| EXIF-drejning i alle otte retninger | Bestået |
+| Perceptuel hash: skaleret, spejlvendt og andet motiv | Bestået |
+| ELA giver et fast fingeraftryk | Bestået i Chromium. Afprøves i andre browsere med `test.html` |
+| Zoom, panorering, skillelinje, markering, note, udsnit i fuld størrelse | Bestået |
+| Afbryd og ny kørsel | Bestået |
+| Tekstgenkendelse på dansk, samtykke før søgning, spærring i fortrolig tilstand | Bestået |
+| 48 megapixel | Bestået, engangsprøve |
+| Tekst på rigtige skilte i fotos | Ikke gennemført, testbilleder mangler |
+| Rigtige manipulerede pressefotos | Ikke gennemført, kun egne testbilleder med kendt facit |
+| Berøring med to fingre på iPad | Ikke gennemført, kræver rigtig enhed |
+
 ## Manuel prøve
 
 1. Slå GitHub Pages til: Settings → Pages → Deploy from a branch → `main` og `/ (root)`.
 2. Åbn `https://roberthendel-dk.github.io/billedtjek/proever/` i Safari, Firefox og Chrome.
 3. Tryk **Kør alle lokale prøver**, vent, og tryk **Kopiér resultat**.
-4. Åbn `test.html` samme sted. Den skal ende med "Alle 33 test er bestået".
+4. Åbn `test.html` samme sted. Den skal ende med "Alle 40 test er bestået".
 5. Tryk **Prøv Open-Meteo og DMI**, og notér resultatet.
 
 ## Kommende faser

@@ -1,4 +1,27 @@
 {
+ "kopieret.jpg": {
+  "fra": [
+   490,
+   890,
+   240,
+   110
+  ],
+  "til": [
+   1201,
+   907,
+   240,
+   110
+  ]
+ },
+ "blandet-kvalitet.jpg": {
+  "omraade": [
+   640,
+   640,
+   320,
+   240
+  ],
+  "kvalitet": 56
+ },
  "exif.jpg": {
   "model": "Model A-1",
   "fotograf": "Søren Ågård (fiktiv)",

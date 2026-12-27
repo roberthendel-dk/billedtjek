@@ -51,7 +51,7 @@ export async function ret(sag, felter, personer = []) {
     ops.push(post(sag.id, ny.fortrolig ? 'fortrolig-til' : 'fortrolig-fra'));
   }
   if (sag.gemOriginaler && !ny.gemOriginaler) for (const f of await hentAlle('filer', sag.id)) ops.push({ lager: 'binaere', slet: 'org:' + f.id });
-  if (ny.gemMiniaturer === false && sag.gemMiniaturer !== false) for (const f of await hentAlle('filer', sag.id)) ops.push({ lager: 'binaere', slet: 'min:' + f.id });
+  if (ny.gemMiniaturer === false && sag.gemMiniaturer !== false) { for (const f of await hentAlle('filer', sag.id)) ops.push({ lager: 'binaere', slet: 'min:' + f.id }); for (const u of await hentAlle('udsnit', sag.id)) ops.push({ lager: 'binaere', slet: 'uds:' + u.id }); }
   if (!sag.gemOriginaler && ny.gemOriginaler) for (const f of await hentAlle('filer', sag.id)) if (originaler.has(f.id)) ops.push(binaer('org', f, originaler.get(f.id)));
   const andre = navne.filter(n => n !== 'fortrolig'); if (andre.length) ops.push(post(sag.id, 'sag-aendret', { felter: andre }));
   await gem(lager(sag), ops, { sag: ny }); return ny;
@@ -69,8 +69,11 @@ export async function skrivAnalyse(sag, fil, a, poster) {
   const g = (await hentAlle('analyser', sag.id)).find(x => x.fil === fil.id && x.metode === a.metode);
   await gem(lager(sag), [{ lager: 'analyser', post: { id: g?.id || nytId('ana'), sag: sag.id, fil: fil.id, sha256: fil.sha256, tid: Date.now(), ...a } }, ...poster.map(p => post(sag.id, ...p))], { roer: sag.id });
 }
+export async function skrivUdsnit(sag, u, blob) { const nyt = !!blob, ops = [{ lager: 'udsnit', post: { ...u, sag: sag.id } }]; if (blob && sag.gemMiniaturer !== false) ops.push({ lager: 'binaere', post: { id: 'uds:' + u.id, sag: sag.id, art: 'uds', blob } }); if (nyt) ops.push(post(sag.id, 'udsnit-gemt', { fil: u.fil })); await gem(lager(sag), ops, { roer: sag.id }); }
+export async function sletUdsnit(sag, u) { await gem(lager(sag), [{ lager: 'udsnit', slet: u.id }, { lager: 'binaere', slet: 'uds:' + u.id }, post(sag.id, 'udsnit-slettet', { fil: u.fil })], { roer: sag.id }); }
 export async function fjernFil(sag, fil, skabelon = 'fil-fjernet') {
   const afledt = (await hentAlle('analyser', sag.id)).filter(a => a.fil === fil.id).map(a => ({ lager: 'analyser', slet: a.id }));
+  for (const u of await hentAlle('udsnit', sag.id)) if (u.fil === fil.id) afledt.push({ lager: 'udsnit', slet: u.id }, { lager: 'binaere', slet: 'uds:' + u.id });
   await gem(lager(sag), [{ lager: 'filer', slet: fil.id }, { lager: 'binaere', slet: 'min:' + fil.id }, { lager: 'binaere', slet: 'org:' + fil.id }, ...afledt, post(sag.id, skabelon, { sha: fil.sha256?.slice(0, 12) || null })], { roer: sag.id });
   originaler.delete(fil.id);
 }

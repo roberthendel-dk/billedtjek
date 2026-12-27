@@ -4,6 +4,7 @@ Brug:  python3 test/lav-testfiler.py
 Kræver: pillow, numpy, pillow-heif og ffmpeg.
 Alt indhold er syntetisk. Læg aldrig rigtigt sagsmateriale i repoet.
 """
+import io
 import json
 import subprocess
 from pathlib import Path
@@ -91,7 +92,28 @@ video("scener.mp4", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac",
 video("scener.mov", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-f", "mov")
 video("scener.avi", "-c:v", "mpeg4", "-c:a", "mp3")
 
+# Billedforensik: et rigtigt foto med indgreb på kendte steder
+foto = Image.open(UD / "rigtig-iphone.jpeg").convert("RGB")
+foto = foto.resize((1600, round(foto.height * 1600 / foto.width)), Image.LANCZOS)
+foto = foto.crop((0, 0, 1600, foto.height // 16 * 16))
+foto.save(UD / "foto.jpg", quality=92, subsampling=0)
+kopi = foto.copy()
+kopi.paste(foto.crop((490, 890, 730, 1000)), (1201, 907))
+kopi.save(UD / "kopieret.jpg", quality=92, subsampling=0)
+buf = io.BytesIO()
+foto.save(buf, "JPEG", quality=56, subsampling=0)
+lav = foto.copy()
+lav.paste(Image.open(buf).crop((640, 640, 960, 880)), (640, 640))
+lav.save(UD / "blandet-kvalitet.jpg", quality=90, subsampling=0)
+foto.transpose(Image.FLIP_LEFT_RIGHT).save(UD / "foto-spejlet.jpg", quality=80)
+foto.resize((800, foto.height // 2)).save(UD / "foto-lille.jpg", quality=60)
+ex6 = Image.Exif()
+ex6[0x0112] = 6
+foto.transpose(Image.ROTATE_90).resize((600, 800)).save(UD / "drejet.jpg", quality=92, exif=ex6)
+
 FACIT = {
+    "kopieret.jpg": {"fra": [490, 890, 240, 110], "til": [1201, 907, 240, 110]},
+    "blandet-kvalitet.jpg": {"omraade": [640, 640, 320, 240], "kvalitet": 56},
     "exif.jpg": {"model": "Model A-1", "fotograf": "Søren Ågård (fiktiv)", "tid": "2024:06:21 13:15:00", "zone": "+02:00",
                  "lat": 55.2299, "lng": 11.7609, "bredde": 1200, "hoejde": 800},
     "scener": {"varighed": 6.0, "fps": 25, "sceneskift": [2.0, 4.0], "bredde": 640, "hoejde": 360},

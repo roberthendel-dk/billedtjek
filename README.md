@@ -2,7 +2,7 @@
 
 Webapp, der hjælper journalister med at undersøge billeder og videoer. Alt arbejde foregår i browseren. Udviklet af RH.
 
-**Version 0.2.0 (fase 2 af 7).** Du kan oprette undersøgelser, få filer analyseret automatisk, holde metadata op mod kildens oplysninger, kontrollere digitale signaturer, føre journal, søge i arkivet samt eksportere og importere. Billedforensik, video, billedsøgning, kort, AI-modul og rapport er ikke bygget endnu og vises derfor ikke i appen.
+**Version 0.3.0 (fase 3 af 7).** Du kan oprette undersøgelser, få filer analyseret automatisk, holde metadata op mod kildens oplysninger, kontrollere digitale signaturer, analysere billeder, læse tekst i billeder, føre journal, søge i arkivet samt eksportere og importere. Videoanalyse, billedsøgning, kort, AI-modul og rapport er ikke bygget endnu og vises derfor ikke i appen.
 
 ## Udgivelse på GitHub Pages
 

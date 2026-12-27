@@ -99,6 +99,26 @@ Modulet viser "Ingen lokal detektor er tilgængelig". Metadata, C2PA, tjekliste 
 
 **B-27 Indlejret miniature** gemmes ikke. Kun den målte lighed gemmes, og selve miniaturen vises, mens originalen er åben.
 
+### Fase 3
+
+**B-28 Fast afkoder og koder til JPEG.** JPEG-filer afkodes og gemmes igen med MozJPEG i appen, ikke af browseren. Det giver samme resultat i alle browsere og undgår, at privatlivsindstillinger lægger støj på pixels. Billedet analyseres uden farveprofil, så farver kan se lidt anderledes ud end i andre programmer. Det står under billedet.
+
+**B-29 Filens egen retning.** ELA, støj og komprimering beregnes, før billedet drejes efter EXIF, så JPEG-gitteret passer. Markeringer gemmes i det viste, oprejste billedes pixels.
+
+**B-30 Kopierede områder** er egen kode: blokke på 16 × 16 pixels parres, og hver forskydning efterprøves pixel for pixel. Det lokale gennemsnit trækkes fra, og lige kanter kasseres. En første udgave gav mange falske fund i skyer; den nuværende giver ingen på de tre rigtige testfotos. Billeder over 1.600 pixels nedskaleres. Drejede, spejlede og skalerede kopier findes ikke.
+
+**B-31 Lokal komprimering** bygger på JPEG ghosts (H. Farid, *Exposing Digital Forgeries from JPEG Ghosts*, 2009). Metoden prøver ikke alle 64 forskydninger af gitteret, så indsatte elementer ses kun, når de ligger i samme gitter. Det står i forklaringen.
+
+**B-32 OpenCV.js er fortsat fravalgt.** Alle metoder er skrevet selv på ca. 150 linjer.
+
+**B-33 Tesseract** kører bag samme netlås som C2PA. Netlåsen omfatter nu også `importScripts`.
+
+**B-34 Søgning på nettet** med læst tekst kræver et klik, viser præcis, hvad der sendes, og er slået fra i fortrolig tilstand. Nummerplader, telefonnumre, adresser og dokumenter kræver desuden, at brugeren sætter et flueben. Journalen noterer tjenesten, ikke teksten.
+
+**B-35 Store billeder.** Op til 50 megapixel analyseres i fuld størrelse. 48 megapixel blev målt til ca. 4 sekunder for ELA og 40 sekunder for lokal komprimering.
+
+**B-36 Journalen** noterer hver metode én gang pr. fil, så den ikke fyldes, når man prøver sig frem.
+
 ## 3. Kendte risici
 
 - Rigtig optaget video er langt større end testvideoen. FFmpeg med én tråd kan være for langsom. Grænser fastsættes i fase 5 ud fra målinger på rigtige filer.

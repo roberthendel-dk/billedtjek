@@ -12,10 +12,10 @@ const UDFALD = { passer: 'Passer', afviger: 'Afviger', maaske: 'Kan have en fork
 export const analyse = (d, f, m) => d.analyser.find(a => a.fil === f.id && a.metode === m && a.sha256 === f.sha256);
 export function sammenholdFil(d, f) { const a = analyse(d, f, 'metadata'); return a ? sammenhold({ sag: d.sag, fotograf: d.personer.find(p => p.rolle === 'fotograf')?.navn || '', fil: f, meta: a.resultat, tzopslag: window.tzlookup }) : []; }
 
-async function gemFund(d, f, tekst, kategori) {
+export async function gemFund(d, f, tekst, kategori, ekstra = {}) {
   const t = h('textarea', { rows: 5, value: tekst }), k = valgliste(KATEGORIER, kategori);
   if (!await dialog('Gem som fund', [felt('Tekst', t), h('p', { class: 'dæmp' }, 'Teksten gemmes i journalen, som den står her. Undgå navne, du vil kunne udelade i en anonym rapport.'), felt('Type', k)], [{ tekst: 'Annullér', vaerdi: null }, { tekst: 'Gem', vaerdi: true, klasse: 'p', kontrol: () => !!t.value.trim() || (t.focus(), false) }])) return;
-  try { await S.skrivPost(d.sag, { tekst: t.value.trim(), kategori: k.value, fil: f.id, url: null, tidskode: null }); besked('Gemt som fund i journalen.'); S.meld('data', d.sag.id); } catch (e) { besked(lagerfejl(e), { fejl: true }); }
+  try { await S.skrivPost(d.sag, { tekst: t.value.trim(), kategori: k.value, fil: f.id, url: null, tidskode: null, ...ekstra }); besked('Gemt som fund i journalen.'); S.meld('data', d.sag.id); } catch (e) { besked(lagerfejl(e), { fejl: true }); }
 }
 function sammenholdt(d, f, gaaTil) {
   const r = sammenholdFil(d, f), orden = ['afviger', 'maaske', 'passer', 'ukendt']; r.sort((a, b) => orden.indexOf(a.udfald) - orden.indexOf(b.udfald));

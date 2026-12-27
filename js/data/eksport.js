@@ -13,6 +13,7 @@ export async function eksporter(sag, { miniaturer, originaler }) {
   const dele = [JSON.stringify(ud).slice(0, -1), ',"binaere":['], filer = ud.filer; let foerste = true;
   const med = async (art, f, blob) => { if (!blob) return; dele.push((foerste ? '' : ',') + JSON.stringify({ id: `${art}:${f.id}`, sag: sag.id, art, mime: blob.type, data: await base64(blob) })); foerste = false; };
   for (const f of filer) { if (miniaturer) await med('min', f, await S.hentBinaer(sag.id, 'min:' + f.id)); if (originaler) await med('org', f, await S.hentOriginal(f)); }
+  if (miniaturer) for (const u of ud.udsnit) await med('uds', u, await S.hentBinaer(sag.id, 'uds:' + u.id));
   dele.push(']}'); return new Blob(dele, { type: 'application/json' });
 }
 const ID = /^[a-z]{3}_[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/, obj = x => x && typeof x === 'object' && !Array.isArray(x);
@@ -27,15 +28,16 @@ export function valider(d) {
   for (const k of ['paastaaetTid', 'modtaget']) krav(s[k] == null || (obj(s[k]) && ['fra', 'til'].every(x => s[k][x] == null || (obj(s[k][x]) && ['dato', 'tid'].every(y => s[k][x][y] == null || typeof s[k][x][y] === 'string')))), `Feltet "${k}" er ugyldigt.`);
   krav(s.tags == null || (Array.isArray(s.tags) && s.tags.every(t => typeof t === 'string')), 'Tags er ugyldige.');
   const set = new Set([s.id]);
-  for (const n of LAGRE) for (const p of d[n] ??= []) { krav(obj(p) && typeof p.id === 'string' && ID.test(p.id.replace(/^(min|org):/, '')) && p.sag === s.id && !set.has(p.id), `Der er en ugyldig post i "${n}".`); set.add(p.id); }
+  for (const n of LAGRE) for (const p of d[n] ??= []) { krav(obj(p) && typeof p.id === 'string' && ID.test(p.id.replace(/^(min|org|uds):/, '')) && p.sag === s.id && !set.has(p.id), `Der er en ugyldig post i "${n}".`); set.add(p.id); }
   for (const f of d.filer) { krav(typeof f.navn === 'string' && Number.isFinite(f.stoerrelse) && (f.sha256 == null || /^[0-9a-f]{64}$/.test(f.sha256)), 'Der er en ugyldig filpost.'); krav((f.teknik == null || obj(f.teknik)) && (f.metadata == null || (obj(f.metadata) && Array.isArray(f.metadata.grupper))) && (f.teknik?.lyd == null || Array.isArray(f.teknik.lyd)), 'En fils tekniske oplysninger er ugyldige.'); }
   for (const p of d.journal) { krav(Number.isFinite(p.tid), 'Der er en journalpost uden tidspunkt.'); krav(p.auto ? kendtSkabelon(p.skabelon) && obj(p.data) && (p.skabelon !== 'sag-aendret' || Array.isArray(p.data.felter)) && (p.skabelon !== 'metadata-ai' || Array.isArray(p.data.felter)) && (p.skabelon !== 'fil-analyseret' || Array.isArray(p.data.vaerktoejer)) : typeof p.tekst === 'string', 'Der er en ugyldig journalpost.'); krav(p.tidligere == null || Array.isArray(p.tidligere), 'Der er en ugyldig journalpost.'); }
   const liste = (l, ...k) => Array.isArray(l) && l.every(x => obj(x) && k.every(n => typeof x[n] === 'string'));
+  for (const u of d.udsnit) krav(set.has(u.fil) && Number.isFinite(u.tid) && obj(u.rekt) && ['x', 'y', 'w', 'h'].every(k => Number.isFinite(u.rekt[k]) && u.rekt[k] >= 0) && ['note', 'art'].every(k => typeof u[k] === 'string') && ['tekst', 'metode', 'omraade', 'indstilling'].every(k => u[k] == null || typeof u[k] === 'string'), 'Der er en ugyldig markering.');
   for (const a of d.analyser) { const r = a.resultat, t = 'Der er et ugyldigt analyseresultat.'; krav(set.has(a.fil) && Number.isFinite(a.tid) && obj(r), t);
     if (a.metode === 'metadata') { const n = r.norm, tid = x => obj(x) && /^\d{4}-\d\d-\d\d$/.test(x.dato) && typeof x.tid === 'string' && typeof x.kilde === 'string' && (x.zone === null || /^[+\-]\d\d:\d\d$/.test(x.zone)); krav(liste(r.felter, 'navn', 'vaerdi', 'kilde') && liste(r.ai, 'felt', 'vaerdi', 'betyder') && obj(r.raa) && Object.values(r.raa).every(g => Array.isArray(g) && g.every(x => Array.isArray(x) && x.every(y => typeof y === 'string'))) && obj(n) && obj(n.tider) && Object.values(n.tider).every(l => Array.isArray(l) && l.every(tid)) && liste(n.software, 'navn') && Array.isArray(n.fotografer) && n.fotografer.every(x => typeof x === 'string') && (n.gps === null || (obj(n.gps) && Number.isFinite(n.gps.lat) && Number.isFinite(n.gps.lng))), t); }
     else if (a.metode === 'c2pa') krav(['betroet', 'gyldig', 'ugyldig', 'ingen', 'ukendt'].includes(r.tilstand) && (r.led == null || (liste(r.led, 'rolle') && r.led.every(l => liste(l.handlinger, 'navn') && Array.isArray(l.uden)))) && (r.fejl == null || liste(r.fejl, 'kode', 'tekst')) && (r.ai == null || liste(r.ai, 'tekst')), t); else krav(false, t); }
   for (const p of d.personer) krav(typeof p.navn === 'string' && typeof p.rolle === 'string', 'Der er en ugyldig personpost.');
-  for (const b of d.binaere) { krav(typeof b.data === 'string' && ['min', 'org'].includes(b.art) && set.has(b.id.slice(4)), 'En billedpost er ugyldig.'); if (b.art === 'min') krav(/^image\/(jpeg|png|webp)$/.test(b.mime), 'En miniature har en ugyldig type.'); }
+  for (const b of d.binaere) { krav(typeof b.data === 'string' && ['min', 'org', 'uds'].includes(b.art) && set.has(b.id.slice(4)), 'En billedpost er ugyldig.'); if (b.art !== 'org') krav(/^image\/(jpeg|png|webp)$/.test(b.mime), 'En miniature har en ugyldig type.'); }
   return d;
 }
 export async function laes(fil) {

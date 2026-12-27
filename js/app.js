@@ -7,14 +7,15 @@ import { ryddMiniaturer } from './visning/faelles.js';
 import { sagsform, lagerfejl } from './visning/sagsform.js';
 import { overblik } from './visning/overblik.js';
 import { metadata } from './visning/metadata.js';
+import { billedanalyse } from './visning/billedanalyse.js';
 import { journal } from './visning/journal.js';
 import { arkiv } from './visning/arkiv.js';
 import { indstillinger } from './visning/indstillinger.js';
 import { bekraeft } from './kerne/dom.js';
 import { VERSION } from './konstanter.js';
-const MENU = [['overblik', 'Overblik'], ['ny', 'Ny undersøgelse'], ['mine', 'Mine undersøgelser'], null, ['metadata', 'Metadata'], ['journal', 'Verifikationsjournal'], null, ['indstillinger', 'Indstillinger']];
-const RUTER = { overblik: [overblik, 1], ny: [(d, a) => sagsform(null, a)], ret: [sagsform, 1], mine: [arkiv], journal: [journal, 1], metadata: [metadata, 1], indstillinger: [indstillinger] };
-const AKTIV = 'verifikation-aktiv'; let aktivId = localStorage.getItem(AKTIV), rute, visning, data = null, tegning = 0, venter = false;
+const MENU = [['overblik', 'Overblik'], ['ny', 'Ny undersøgelse'], ['mine', 'Mine undersøgelser'], null, ['metadata', 'Metadata'], ['billedanalyse', 'Billedanalyse'], ['journal', 'Verifikationsjournal'], null, ['indstillinger', 'Indstillinger']];
+const RUTER = { overblik: [overblik, 1], ny: [(d, a) => sagsform(null, a)], ret: [sagsform, 1], mine: [arkiv], journal: [journal, 1], metadata: [metadata, 1], billedanalyse: [billedanalyse, 1], indstillinger: [indstillinger] };
+const AKTIV = 'verifikation-aktiv'; let aktivId = localStorage.getItem(AKTIV), rute, visning, data = null, tegning = 0, venter = false, sidsteVisning = null;
 const nav = h('nav', { id: 'nav', 'aria-label': 'Hovedmenu' }), hoved = h('main', { id: 'indhold', tabindex: '-1' }), sagsnavn = h('div', { class: 'sagn' }), tilstand = h('div', { class: 'til', role: 'status' }), gemt = h('span', { class: 'gemt', role: 'status' });
 const saetTema = t => t === 'system' || !t ? delete document.documentElement.dataset.tema : document.documentElement.dataset.tema = t;
 
@@ -25,17 +26,19 @@ function toppen() {
 }
 async function hentData() {
   const sag = aktivId && await S.hentSag(aktivId); if (!sag) { if (aktivId) { aktivId = null; localStorage.removeItem(AKTIV); } data = null; saetFortrolig(false); return; }
-  const [filer, personer, journal, analyser] = await Promise.all(['filer', 'personer', 'journal', 'analyser'].map(n => S.hentAlle(n, sag.id))); filer.sort((a, b) => a.tilfoejet - b.tilfoejet);
+  const [filer, personer, journal, analyser, udsnit] = await Promise.all(['filer', 'personer', 'journal', 'analyser', 'udsnit'].map(n => S.hentAlle(n, sag.id))); filer.sort((a, b) => a.tilfoejet - b.tilfoejet);
   const dubletter = {}, sager = new Map(); for (const f of filer) if (f.sha256) { const l = []; for (const id of new Set((await S.findDubletter(f.sha256, f.id)).map(x => x.sag))) if (id !== sag.id) { if (!sager.has(id)) sager.set(id, await S.hentSag(id)); if (sager.get(id)) l.push(sager.get(id)); } dubletter[f.id] = l; }
   const gl = data?.sag.id === sag.id ? data : null; if (!gl) ryddMiniaturer(); if (!window.tzlookup && analyser.some(a => a.resultat.norm?.gps)) await script('vendor/tz-lookup/tz.js').catch(() => {});
-  data = { sag, filer, personer, journal, analyser, valgtFil: gl?.valgtFil, dubletter, aabne: gl?.aabne || new Set(), journalfilter: gl?.journalfilter, journalorden: gl?.journalorden }; saetFortrolig(sag.fortrolig);
+  data = { sag, filer, personer, journal, analyser, udsnit, valgtFil: gl?.valgtFil, dubletter, aabne: gl?.aabne || new Set(), journalfilter: gl?.journalfilter, journalorden: gl?.journalorden }; saetFortrolig(sag.fortrolig);
 }
 async function tegn(ny = false) {
   if (!ny && visning?.beskidt?.()) { venter = true; await hentData(); toppen(); return; } const n = ++tegning; venter = false;
   try {
+    // Sider med eget arbejdsområde opdateres på stedet, så zoom og resultater ikke går tabt.
+    if (!ny && visning?.opdater && visning.rute === rute) { await hentData(); if (n !== tegning) return; toppen(); if (data && visning.opdater(data)) return; }
     await hentData(); if (n !== tegning) return; const r = RUTER[rute]; let v;
     if (r[1] && !data) { const a = await arkiv(null, { gaaTil }); v = { titel: 'Vælg en undersøgelse', el: a.el }; } else v = await r[0](data, { gaaTil, saetTema });
-    if (n !== tegning) return; visning = v; const y = scrollY; toppen(); hoved.replaceChildren(h('h1', null, v.titel), v.el); document.title = v.titel + ' – VERIFIKATION'; if (ny) { rydBeskeder(); scrollTo(0, 0); hoved.focus({ preventScroll: true }); } else scrollTo(0, y);
+    if (n !== tegning) { v.luk?.(); return; } sidsteVisning?.luk?.(); v.rute = rute; sidsteVisning = v; visning = v; const y = scrollY; toppen(); hoved.replaceChildren(h('h1', null, v.titel), v.el); document.title = v.titel + ' – VERIFIKATION'; if (ny) { rydBeskeder(); scrollTo(0, 0); hoved.focus({ preventScroll: true }); } else scrollTo(0, y);
   } catch (e) { console.error(e); if (n !== tegning) return; visning = null; toppen(); hoved.replaceChildren(h('h1', null, 'Siden kunne ikke vises'), h('section', { class: 'k' }, h('p', null, 'Dine data er ikke ændret. ' + lagerfejl(e)), knap('Prøv igen', () => tegn(true), 'p'))); }
 }
 async function gaaTil(r, id) {

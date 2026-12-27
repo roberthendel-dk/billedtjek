@@ -45,6 +45,7 @@ function filkort(d, f, gaa) {
     if (f.status !== 'faerdig' && S.originaler.has(f.id)) kn.append(knap('Kør analysen igen', () => genstart(sag, f)));
     if (!har) kn.append(knap('Vælg filen igen', async () => { const [x] = await vaelgFil('image/*,video/*,.' + f.endelse); if (x) gennemfoer(genvaelg(sag, f, x)); }));
     if (d.analyser.some(a => a.fil === f.id)) kn.append(knap('Se metadata', () => { d.valgtFil = f.id; gaa('metadata'); }));
+    if (f.type === 'image' && f.status === 'faerdig' && !f.teknik?.beskadiget) kn.append(knap('Analysér billedet', () => { d.valgtFil = f.id; gaa('billedanalyse'); }));
     kn.append(knap('Fjern', async () => { if (await bekraeft('Fjern filen?', `${f.navn} fjernes fra undersøgelsen. Filen på din computer røres ikke. Journalen noterer, at en fil er fjernet.`, 'Fjern', true)) gennemfoer(S.fjernFil(sag, f).then(() => S.meld('data', sag.id))); }, 't'));
   }
   el.append(miniature(f, 'Miniature af ' + f.navn), h('div', { class: 'filind' }, h('div', { class: 'filh' }, h('div', null, h('h3', null, f.navn), h('p', { class: 'dæmp' }, linje)), mat), noter, teknik, kn)); return el;
