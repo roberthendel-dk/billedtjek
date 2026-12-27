@@ -189,6 +189,6 @@ Prøv i Safari på Mac, Safari på iPad og Firefox. Notér browserens version.
 2. Åbn `https://roberthendel-dk.github.io/billedtjek/proever/` i Safari, Firefox og Chrome.
 3. Tryk **Kør alle lokale prøver**, vent, og tryk **Kopiér resultat**.
 4. Åbn `test.html` samme sted. Den skal ende med "Alle test er bestået".
-5. Tryk **Prøv Open-Meteo og DMI**, og notér resultatet.
+5. Tryk **Prøv de eksterne tjenester**, og notér resultatet.
 
 Testfiler laves med `python3 test/lav-testfiler.py`. Facit ligger i `test/filer/facit.json`. Filerne `c2pa-*.jpg` er officielle testfiler fra `contentauth/c2pa-rs` (MIT eller Apache-2.0). Filerne `rigtig-*` kommer fra `contentauth/example-assets` (MIT). Filerne `signeret-*` er lavet med C2PA-projektets offentlige testcertifikat.
