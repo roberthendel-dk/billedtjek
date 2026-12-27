@@ -125,6 +125,25 @@ Alle 99 automatiske prøver bestod i Chromium 159.
 | Safari og Firefox | Ikke gennemført |
 | Ny aflevering af fil hos Google og Bing | Ikke gennemført hos tjenesterne |
 
+## Udført i fase 6
+
+Alle 120 automatiske prøver bestod i Chromium 159.
+
+| Prøve | Resultat |
+|---|---|
+| Hvert hårdt fund giver den fastsatte status, også med en rigtig, betroet Firefly-fil | Bestået |
+| Tjekliste, detektorer, AI-svar og billedanalyse udløser aldrig et forslag | Bestået |
+| Et ældre søgefund giver først et forslag efter begge bekræftelser | Bestået |
+| Ingen status sættes, før brugeren godkender | Bestået |
+| Følsomme felter er slået fra i analyseprompten | Bestået |
+| Kopiering fra en fortrolig undersøgelse kræver et ekstra ja | Bestået |
+| Fejl i AI-svar forklares på dansk, og HTML vises som tekst | Bestået |
+| Maskinelle poster kan ikke blive "Bekræftet oplysning", heller ikke ved import | Bestået |
+| Skemafil, prompt og kontrol stemmer overens | Bestået |
+| Historik, arkivfiltre, eksport, import og sletning | Bestået |
+
+Ikke prøvet: svar fra en rigtig AI-assistent, SynthID Detector og OpenAI Verify med en fil, Safari, Firefox og skærmlæser.
+
 ## Manuel prøve
 
 1. Slå GitHub Pages til: Settings → Pages → Deploy from a branch → `main` og `/ (root)`.

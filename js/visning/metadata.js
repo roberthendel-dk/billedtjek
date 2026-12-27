@@ -15,8 +15,8 @@ export const paastaaetSted = d => laesKoordinater(d.sag.paastaaetSted) || d.sted
 export function sammenholdFil(d, f) { const a = analyse(d, f, 'metadata'); return a ? sammenhold({ sag: d.sag, fotograf: d.personer.find(p => p.rolle === 'fotograf')?.navn || '', fil: f, meta: a.resultat, tzopslag: window.tzlookup, sted: paastaaetSted(d) }) : []; }
 
 export async function gemFund(d, f, tekst, kategori, ekstra = {}) {
-  const t = h('textarea', { rows: 5, value: tekst }), k = valgliste(KATEGORIER, kategori);
-  if (!await dialog('Gem som fund', [felt('Tekst', t), h('p', { class: 'dæmp' }, 'Teksten gemmes i journalen, som den står her. Undgå navne, du vil kunne udelade i en anonym rapport.'), felt('Type', k)], [{ tekst: 'Annullér', vaerdi: null }, { tekst: 'Gem', vaerdi: true, klasse: 'p', kontrol: () => !!t.value.trim() || (t.focus(), false) }])) return;
+  const m = ekstra.maskinel, t = h('textarea', { rows: 5, value: tekst }), k = valgliste(m ? { ai: KATEGORIER.ai } : KATEGORIER, m ? 'ai' : kategori);
+  if (!await dialog('Gem som fund', [felt('Tekst', t), h('p', { class: 'dæmp' }, 'Teksten gemmes i journalen, som den står her. Undgå navne, du vil kunne udelade i en anonym rapport.'), felt('Type', k, m ? { hjaelp: 'Maskinelle vurderinger kan ikke gemmes som andet.' } : {})], [{ tekst: 'Annullér', vaerdi: null }, { tekst: 'Gem', vaerdi: true, klasse: 'p', kontrol: () => !!t.value.trim() || (t.focus(), false) }])) return;
   try { await S.skrivPost(d.sag, { tekst: t.value.trim(), kategori: k.value, fil: f.id, url: null, tidskode: null, ...ekstra }); besked('Gemt som fund i journalen.'); S.meld('data', d.sag.id); } catch (e) { besked(lagerfejl(e), { fejl: true }); }
 }
 function sammenholdt(d, f, gaaTil) {

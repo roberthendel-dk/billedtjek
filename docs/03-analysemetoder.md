@@ -128,6 +128,15 @@ Teksterne er de samme som i appen og kommer fra `js/analyse/forklaringer.js`. In
 - **Kan snyde:** Forkert tidszone, bakker, bygninger og lokale byger. Målestationen kan ligge langt væk, og modeldata dækker flere kilometer.
 - **Beviser ikke:** Samme lys og vejr findes mange dage om året. Et match gør en påstand mulig, ikke sikker.
 
+## AI-detektion og vurdering
+
+- **Ingen lokal AI-detektor.** Begrundelsen står i `00-beslutninger.md`, B-06.
+- **Manglende oplysninger om AI** i metadata, signatur eller vandmærke viser ikke, at materialet er ægte.
+- **Detektorer** noteres med modellens rå resultat i dens egen skala. Et tal er ikke sandsynligheden for, at billedet er AI, og flere resultater regnes ikke sammen.
+- **Tjeklisten** er iagttagelser. Hvert punkt har en almindelig, naturlig forklaring.
+- **Svar fra AI-assistenter** er maskinelle vurderinger. En sprogmodel kan opfinde detaljer.
+- **Forslag til vurderingen** kommer kun fra signaturer, metadata og søgefund, som brugeren selv har bekræftet.
+
 ## Teknisk grundlag
 
 - **Sol:** SunCalc 2, kontrolleret mod NOAA's formler. Højden er korrigeret for lysets brydning.

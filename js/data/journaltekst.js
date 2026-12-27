@@ -2,6 +2,9 @@
 import { antal } from '../kerne/format.js';
 import { TJENESTER, SOEGETJENESTER } from '../kerne/tjenester.js';
 import { tidskode } from '../analyse/video.js';
+import { PUNKTER, SVAR } from '../analyse/tjekliste.js';
+import { DIMENSIONER, STATUSSER, KONKLUSIONER } from '../analyse/vurdering.js';
+import { FELTER } from '../analyse/aiprompt.js';
 import { METODER, VIDEOMETODER } from '../analyse/forklaringer.js';
 export const FELTNAVNE = { titel: 'arbejdstitel', beskrivelse: 'beskrivelse', paastand: 'påstand', paastaaetTid: 'påstået tidspunkt', paastaaetSted: 'påstået sted', fotograf: 'påstået fotograf', kilde: 'kilde', kildetype: 'kildetype', modtaget: 'modtaget', modtagetVia: 'modtaget via', url: 'oprindelig URL', noter: 'egne noter', tags: 'tags', arbejdsstatus: 'status', gemOriginaler: 'lagring af originalfiler', gemMiniaturer: 'lagring af miniaturer' };
 const T = {
@@ -31,6 +34,13 @@ const T = {
   'tjeneste-husket': d => `Tilladelse husket for denne undersøgelse: ${(TJENESTER[d.tjeneste] || SOEGETJENESTER[d.tjeneste])?.navn || d.tjeneste}`, 'tjenester-glemt': () => 'Tilladelser til eksterne tjenester tilbagekaldt',
   'soegefund-registreret': () => 'Fund fra billedsøgning registreret', 'soegefund-rettet': () => 'Fund fra billedsøgning rettet', 'soegefund-slettet': () => 'Et fund fra billedsøgning blev slettet',
   'sted-gemt': d => (d.art === 'kendetegn' ? 'Geografisk kendetegn' : d.art === 'paastaaet' ? 'Påstået position' : 'Position') + (d.nyt ? ' registreret' : ' rettet'), 'sted-slettet': d => (d.art === 'kendetegn' ? 'Et geografisk kendetegn' : 'En position') + ' blev slettet',
+  'tjekliste-brugt': (d, f) => `Visuel tjekliste brugt på ${f(d.fil)}`, 'tjekpunkt': (d, f) => `Tjekliste for ${f(d.fil)}, ${(PUNKTER[d.punkt] || 'ukendt punkt').toLowerCase()}: ${(SVAR[d.svar] || 'ukendt').toLowerCase()}`,
+  'detektor-registreret': (d, f) => `Resultat fra ${d.sted === 'lokal' ? 'lokal' : 'ekstern'} AI-detektor registreret for ${f(d.fil)}: ${d.model}`, 'detektor-slettet': (d, f) => `Resultat fra en AI-detektor slettet for ${f(d.fil)}`, 'vandmaerke-aabnet': d => `Kontrol af vandmærke åbnet hos ${d.tjeneste}`,
+  'prompt-kopieret': (d, f) => `Analyseprompt om ${f(d.fil)} kopieret. Oplysninger valgt til: ${d.felter.map(x => FELTER.find(y => y.id === x)?.navn.toLowerCase() || x).join(', ') || 'ingen'}${d.redigeret ? '. Teksten er rettet før kopiering' : ''}`,
+  'ai-svar-importeret': (d, f) => `Svar fra ekstern AI-assistent importeret for ${f(d.fil)}: ${d.model}. Maskinel vurdering`, 'ai-svar-slettet': (d, f) => `Svar fra ekstern AI-assistent slettet for ${f(d.fil)}`,
+  'vurdering-aendret': d => `Vurdering af ${(DIMENSIONER[d.dimension]?.[0] || 'ukendt').toLowerCase()} ${d.fra ? `ændret fra ${STATUSSER[d.fra]} til` : 'sat til'} ${STATUSSER[d.til] || 'ukendt'}${d.forslag ? '. Appens forslag er godkendt' : ''}`,
+  'forslag-afvist': d => `Appens forslag om ${(DIMENSIONER[d.dimension]?.[0] || 'ukendt').toLowerCase()} afvist: ${STATUSSER[d.status] || 'ukendt'}`, 'afvisning-fortrudt': d => `Et afvist forslag om ${(DIMENSIONER[d.dimension]?.[0] || 'ukendt').toLowerCase()} vises igen`,
+  'konklusion-aendret': d => d.konklusioner.length ? `Journalistisk konklusion godkendt: ${d.konklusioner.map(k => KONKLUSIONER[k] || k).join('; ')}` : 'Journalistisk konklusion fjernet',
   'eksporteret': d => 'Undersøgelsen eksporteret som JSON' + (d.originaler ? ' med originalfiler' : ' uden originalfiler'),
   'importeret': () => 'Undersøgelsen importeret fra JSON', 'gemt-permanent': () => 'Midlertidig undersøgelse gemt permanent',
   'post-slettet': () => 'En manuel journalpost blev slettet',

@@ -13,3 +13,8 @@ export const TJENESTER = {
   dmi: { navn: 'DMI', vaerter: ['https://opendataapi.dmi.dk'], sender: 'Stedet, afrundet til ca. 1 km, som midten af et søgeområde samt dato og tidspunkt.' },
   openmeteo: { navn: 'Open-Meteo', vaerter: ['https://archive-api.open-meteo.com', 'https://customer-archive-api.open-meteo.com'], sender: 'Stedets koordinater med to decimaler (ca. 1 km) samt datoen.' },
 };
+// Leverandørernes egne kontroller af usynlige vandmærker, kontrolleret 27.12.2026. Appen åbner kun siden; brugeren afleverer selv filen.
+export const VANDMAERKETJENESTER = {
+  synthid: { navn: 'SynthID Detector', ejer: 'Google', url: 'https://synthid.com/', om: 'Finder SynthID i billeder, video og lyd fra blandt andre Google, OpenAI, NVIDIA og Kakao. Kræver login.' },
+  openai: { navn: 'OpenAI Verify', ejer: 'OpenAI', url: 'https://openai.com/research/verify', om: 'Finder SynthID og Content Credentials i billeder og lyd fra OpenAI. Undersøger ikke video.' },
+};

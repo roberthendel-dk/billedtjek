@@ -7,6 +7,7 @@ export const IKONER = {
   billedanalyse: 'M4 6h16v12H4zM4 15l5-4 4 3 3-2 4 3',
   videoanalyse: 'M4 6h16v12H4zM10 9.5v5l4-2.5z',
   billedsoegning: 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.2 15.2L20 20M8 10.5h5M10.5 8v5',
+  aidetektion: 'M8 8h8v8H8zM10 4v4M14 4v4M10 16v4M14 16v4M4 10h4M4 14h4M16 10h4M16 14h4', vurdering: 'M12 4v16M8 20h8M5 7h14M5 7l-2.5 6h5zM19 7l-2.5 6h5z',
   geolokation: 'M12 21s6.5-6 6.5-11a6.5 6.5 0 0 0-13 0c0 5 6.5 11 6.5 11zM12 7.7a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6z',
   menu: 'M4 7h16M4 12h16M4 17h16', laas: 'M7 11h10v9H7zM9 11V8a3 3 0 0 1 6 0v3', fil: 'M6 3h8l4 4v14H6zM14 3v4h4', video: 'M4 6h16v12H4zM10 9.5v5l4-2.5z',
 };

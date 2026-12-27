@@ -72,8 +72,17 @@ export async function skrivAnalyse(sag, fil, a, poster) {
   const g = (await hentAlle('analyser', sag.id)).find(x => x.fil === fil.id && x.metode === a.metode);
   await gem(lager(sag), [{ lager: 'analyser', post: { id: g?.id || nytId('ana'), sag: sag.id, fil: fil.id, sha256: fil.sha256, tid: Date.now(), ...a } }, ...poster.map(p => post(sag.id, ...p))], { roer: sag.id });
 }
+// Resultater, der kan være flere af pr. fil: registrerede detektorer og svar fra AI-assistenter.
+export async function tilfoejAnalyse(sag, fil, a, ...poster) { const x = { id: nytId('ana'), sag: sag.id, fil: fil.id, sha256: fil.sha256, tid: Date.now(), ...a }; await gem(lager(sag), [{ lager: 'analyser', post: x }, ...poster.map(p => post(sag.id, ...p))], { roer: sag.id }); return x; }
+export async function sletAnalyse(sag, a, skabelon) { await gem(lager(sag), [{ lager: 'analyser', slet: a.id }, post(sag.id, skabelon, { fil: a.fil })], { roer: sag.id }); }
+// Tjeklisten har højst én post pr. fil og punkt.
+export async function skrivTjek(sag, poster, journal = []) { const ud = poster.map(p => ({ note: '', udsnit: null, tidskode: null, ...p, id: p.id || nytId('tje'), sag: sag.id, tid: Date.now() })); await gem(lager(sag), [...ud.map(x => ({ lager: 'tjekliste', post: x })), ...journal.map(p => post(sag.id, ...p))], { roer: sag.id }); return ud; }
+// Vurderinger overskrives aldrig. En ny lægges til, og de tidligere kan altid ses.
+export async function skrivVurdering(sag, v, journal) { await gem(lager(sag), [{ lager: 'vurderinger', post: { ...v, id: nytId('vur'), sag: sag.id, tid: Date.now() } }, post(sag.id, ...journal)], { roer: sag.id }); }
+export async function fortrydAfvisning(sag, v) { await gem(lager(sag), [{ lager: 'vurderinger', slet: v.id }, post(sag.id, 'afvisning-fortrudt', { dimension: v.dimension })], { roer: sag.id }); }
+export const alleVurderinger = async () => [...await hukommelse.alle('vurderinger'), ...await idb.alle('vurderinger')];
 export async function skrivUdsnit(sag, u, blob, ny) { const nyt = ny || !!blob, ops = [{ lager: 'udsnit', post: { ...u, sag: sag.id } }]; if (blob && sag.gemMiniaturer !== false) ops.push({ lager: 'binaere', post: { id: 'uds:' + u.id, sag: sag.id, art: 'uds', blob } }); if (nyt) ops.push(post(sag.id, 'udsnit-gemt', { fil: u.fil })); await gem(lager(sag), ops, { roer: sag.id }); }
-export async function sletUdsnit(sag, u) { await gem(lager(sag), [{ lager: 'udsnit', slet: u.id }, { lager: 'binaere', slet: 'uds:' + u.id }, post(sag.id, 'udsnit-slettet', { fil: u.fil })], { roer: sag.id }); }
+export async function sletUdsnit(sag, u) { const tje = (await hentAlle('tjekliste', sag.id)).filter(x => x.udsnit === u.id).map(x => ({ lager: 'tjekliste', post: { ...x, udsnit: null } })); await gem(lager(sag), [...tje, { lager: 'udsnit', slet: u.id }, { lager: 'binaere', slet: 'uds:' + u.id }, post(sag.id, 'udsnit-slettet', { fil: u.fil })], { roer: sag.id }); }
 // Søgefund og steder. blob er et skærmbillede: en ny Blob, null for at slette, undefined for uændret.
 export async function skrivSoegefund(sag, x, blob) { const nyt = !x.id, id = x.id || nytId('soe'), ops = [{ lager: 'soegefund', post: { tid: Date.now(), ...x, id, sag: sag.id, skaermbillede: blob === undefined ? !!x.skaermbillede : !!blob } }]; if (blob) ops.push({ lager: 'binaere', post: { id: 'skd:' + id, sag: sag.id, art: 'skd', blob } }); if (blob === null) ops.push({ lager: 'binaere', slet: 'skd:' + id }); ops.push(post(sag.id, nyt ? 'soegefund-registreret' : 'soegefund-rettet')); await gem(lager(sag), ops, { roer: sag.id }); }
 export async function sletSoegefund(sag, x) { await gem(lager(sag), [{ lager: 'soegefund', slet: x.id }, { lager: 'binaere', slet: 'skd:' + x.id }, post(sag.id, 'soegefund-slettet')], { roer: sag.id }); }
@@ -85,6 +94,7 @@ export async function glemTjenester(id) { const s = await hentSag(id); if (!s.tj
 export async function fjernFil(sag, fil, skabelon = 'fil-fjernet') {
   const afledt = (await hentAlle('analyser', sag.id)).filter(a => a.fil === fil.id).map(a => ({ lager: 'analyser', slet: a.id }));
   for (const u of await hentAlle('udsnit', sag.id)) if (u.fil === fil.id) afledt.push({ lager: 'udsnit', slet: u.id }, { lager: 'binaere', slet: 'uds:' + u.id });
+  for (const t of await hentAlle('tjekliste', sag.id)) if (t.fil === fil.id) afledt.push({ lager: 'tjekliste', slet: t.id });
   for (const l of ['soegefund', 'steder']) for (const x of await hentAlle(l, sag.id)) if (x.fil === fil.id) afledt.push({ lager: l, post: { ...x, fil: null } });
   await gem(lager(sag), [{ lager: 'filer', slet: fil.id }, { lager: 'binaere', slet: 'min:' + fil.id }, { lager: 'binaere', slet: 'org:' + fil.id }, ...afledt, post(sag.id, skabelon, { sha: fil.sha256?.slice(0, 12) || null })], { roer: sag.id });
   originaler.delete(fil.id);
@@ -101,7 +111,7 @@ export async function journalfoer(sag, ...poster) {
   await gem(lager(sag), poster.map(p => post(sag.id, ...p)), { roer: sag.id });
 }
 export async function skrivPost(sag, indhold, gammel) {
-  const nu = Date.now();
+  const nu = Date.now(); if (indhold.maskinel || gammel?.maskinel) indhold = { ...indhold, kategori: 'ai' }; // en maskinel vurdering kan aldrig blive en bekræftet oplysning
   const p = gammel ? { ...gammel, ...indhold, rettet: nu, tidligere: [...(gammel.tidligere || []), { tekst: gammel.tekst, kategori: gammel.kategori, tid: gammel.rettet || gammel.tid }] }
     : { id: nytId('jou'), sag: sag.id, tid: nu, auto: false, ...indhold };
   await gem(lager(sag), [{ lager: 'journal', post: p }], { roer: sag.id });

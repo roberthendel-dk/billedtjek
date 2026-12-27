@@ -8,13 +8,13 @@ IndexedDB `verifikation-data`, skemaversion 1. ID'er er `crypto.randomUUID()` me
 | `personer` | `per_` | Kilde, afsender, påstået fotograf | sag |
 | `filer` | `fil_` | Navn, format, endelse, MIME, størrelse, mål, SHA-256, filsystemets dato, status og tekniske oplysninger fra filanalysen. `afledt` (video, tid, nummer, omkodet) findes på enkeltbilleder fra en video | sag, sha256 |
 | `binaere` | `min:` eller `org:` + filens ID, `uds:` + udsnittets ID | Miniature, original eller udsnit | sag |
-| `analyser` | `ana_` | Fil, metode (`metadata` eller `c2pa`), version, værktøj, tillidslistens dato, resultat, sha256, tid. Højst én pr. fil og metode; en ny kørsel erstatter den gamle, og journalen bevarer sporet | sag |
+| `analyser` | `ana_` | Fil, metode (`metadata`, `c2pa`, `detektor` eller `ai-svar`), version, værktøj, tillidslistens dato, resultat, sha256, tid. Højst én pr. fil og metode for `metadata` og `c2pa`; `detektor` og `ai-svar` kan der være flere af; en ny kørsel erstatter den gamle, og journalen bevarer sporet | sag |
 | `udsnit` | `uds_` | Fil, art (`markering`, `ocr` eller `tid`), rektangel i det viste billedes pixels, note, metode og indstilling, læst tekst, områdets type, tid. `tid` er en markering i en video og har `fra` i sekunder i stedet for et rektangel. Billedet ligger i `binaere` som `uds:` + ID | sag |
-| `soegefund` | `soe_` | Fil, URL, medie, publiceringsdato (dag, måned eller år), land, beskrivelse, sammenfald, forskelle, relevans, skærmbillede. Billedet ligger i `binaere` som `skd:` + ID | sag |
+| `soegefund` | `soe_` | Fil, URL, medie, publiceringsdato (dag, måned eller år), land, beskrivelse, sammenfald, forskelle, relevans, `datoOk` og `matchOk` (brugerens to bekræftelser), skærmbillede. Billedet ligger i `binaere` som `skd:` + ID | sag |
 | `steder` | `ste_` | Art `paastaaet`, `manuel` eller `kendetegn`. Positioner har koordinater, præcision, kilde, note og den stedtekst, de blev sat ud fra. Kendetegn har type, beskrivelse, fil, position og udfald. GPS fra filer gemmes ikke her, men læses fra metadata | sag |
-| `tjekliste` | `tje_` | Punkt, svar, note, henvisninger | sag, fil |
-| `vurderinger` | `vur_` | Dimension, status, grundlag (journalpost-ID'er), forslag eller godkendt. Tidligere vurderinger bevares | sag |
-| `journal` | `jou_` | Tid, automatisk eller manuel, kategori (§15), skabelon og henvisninger eller fri tekst, fil, URL, tidskode, tidligere udgaver. Et fund er en post med kategori | sag |
+| `tjekliste` | `tje_` | Punkt, svar (`ikke`, `ingen`, `mulig`, `dokumenteret`, `irrelevant`), note, udsnit, tidskode. Højst én pr. fil og punkt | sag, fil |
+| `vurderinger` | `vur_` | Art `dimension` (dimension, status, begrundelse, grundlag, nøgler på godkendte forslag), `konklusion` (en eller flere konklusioner, begrundelse) eller `afvist` (nøgle på et afvist forslag). Seneste gælder, og de tidligere bevares. Forslag gemmes ikke, men beregnes | sag |
+| `journal` | `jou_` | Tid, automatisk eller manuel, kategori (§15), skabelon og henvisninger eller fri tekst, fil, URL, tidskode, tidligere udgaver, `maskinel` (model og dato) for poster fra detektorer og AI-assistenter. Et fund er en post med kategori | sag |
 | `indstillinger` | nøgle | Tema, undersøgers navn, tilladte tjenester | – |
 
 ## Fælles typer

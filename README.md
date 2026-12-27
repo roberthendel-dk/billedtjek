@@ -2,7 +2,7 @@
 
 Webapp, der hjælper journalister med at undersøge billeder og videoer. Alt arbejde foregår i browseren. Udviklet af RH.
 
-**Version 0.5.0 (fase 5 af 7).** Du kan oprette undersøgelser, få filer analyseret automatisk, holde metadata op mod kildens oplysninger, kontrollere digitale signaturer, analysere billeder, læse tekst i billeder, gennemgå video billede for billede, finde sceneskift og gentagelser, hente enkeltbilleder og lyd, søge omvendt på billeder, sammenligne positioner på kort, beregne solens placering, hente historisk vejr, føre journal, søge i arkivet samt eksportere og importere. AI-vurdering og rapport er endnu ikke bygget og vises ikke.
+**Version 0.6.0 (fase 6 af 7).** Du kan oprette undersøgelser, få filer analyseret automatisk, holde metadata op mod kildens oplysninger, kontrollere digitale signaturer, analysere billeder, læse tekst i billeder, gennemgå video billede for billede, finde sceneskift og gentagelser, hente enkeltbilleder og lyd, søge omvendt på billeder, sammenligne positioner på kort, beregne solens placering, hente historisk vejr, undersøge oplysninger om AI, gennemgå en visuel tjekliste, lave en analyseprompt til en ekstern AI-assistent, samle en vurdering, føre journal, søge i arkivet samt eksportere og importere. Rapporten er endnu ikke bygget og vises ikke.
 
 ## Eksterne tjenester
 
@@ -15,7 +15,7 @@ Ingen kontaktes, før du selv har trykket og sagt ja. Alt er spærret i fortroli
 | DMI, frie data | Målinger i Danmark | Stedet afrundet til ca. 1 km, dato og tidspunkt |
 | Open-Meteo | Modeldata i resten af verden. Slået fra, til vilkårene er læst | Stedet afrundet til ca. 1 km og dato |
 
-Gratis adgang til Open-Meteo gælder kun ikke-kommerciel brug. Egen nøgle kan indsættes i Indstillinger og bliver i browseren. Google, Bing, TinEye og Yandex åbnes i en ny fane. Hos Google og Bing vælger du den hentede fil, hos TinEye og Yandex indsætter du billedet.
+Gratis adgang til Open-Meteo gælder kun ikke-kommerciel brug. Egen nøgle kan indsættes i Indstillinger og bliver i browseren. Google, Bing, TinEye og Yandex åbnes i en ny fane. Hos Google og Bing vælger du den hentede fil, hos TinEye og Yandex indsætter du billedet. SynthID Detector og OpenAI Verify åbnes også i en ny fane, hvor du selv afleverer filen.
 
 ## Udgivelse på GitHub Pages
 

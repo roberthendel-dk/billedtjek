@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Svar fra ekstern AI-assistent til VERIFIKATION",
+  "description": "Ukendte felter er tilladt, men udelades ved import. Mindst én liste skal have indhold.",
+  "type": "object",
+  "required": [
+    "skema",
+    "observationer",
+    "hypoteser",
+    "alternative_forklaringer",
+    "forslag_til_undersoegelser",
+    "kan_ikke_afgoeres"
+  ],
+  "properties": {
+    "skema": {
+      "const": "verifikation-ai-svar-1"
+    },
+    "observationer": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "required": [
+          "emne",
+          "tekst"
+        ],
+        "properties": {
+          "emne": {
+            "enum": [
+              "indhold",
+              "manipulation",
+              "geografi",
+              "lys",
+              "tid",
+              "ai",
+              "andet"
+            ]
+          },
+          "tekst": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "hvor": {
+            "type": "string",
+            "maxLength": 4000
+          }
+        }
+      }
+    },
+    "hypoteser": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "required": [
+          "emne",
+          "tekst"
+        ],
+        "properties": {
+          "emne": {
+            "enum": [
+              "indhold",
+              "manipulation",
+              "geografi",
+              "lys",
+              "tid",
+              "ai",
+              "andet"
+            ]
+          },
+          "tekst": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "bygger_paa": {
+            "type": "string",
+            "maxLength": 4000
+          }
+        }
+      }
+    },
+    "alternative_forklaringer": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "required": [
+          "tekst"
+        ],
+        "properties": {
+          "tekst": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          }
+        }
+      }
+    },
+    "forslag_til_undersoegelser": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "required": [
+          "tekst"
+        ],
+        "properties": {
+          "tekst": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          }
+        }
+      }
+    },
+    "kan_ikke_afgoeres": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "required": [
+          "tekst"
+        ],
+        "properties": {
+          "tekst": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          }
+        }
+      }
+    }
+  }
+}

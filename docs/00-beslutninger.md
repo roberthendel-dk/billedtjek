@@ -155,7 +155,24 @@ Modulet viser "Ingen lokal detektor er tilgængelig". Metadata, C2PA, tjekliste 
 
 **B-54 Loft.** Et kontaktark har højst 300 billeder, og antallet vises før start.
 
+**B-55 Vandmærker.** SynthID kan ikke aflæses i appen. Googles SynthID Detector (synthid.com) har siden 7.10.2026 været åben for alle og finder også mærker fra blandt andre OpenAI, NVIDIA og Kakao. OpenAI har sin egen kontrol. Google-siden viste kun metadata ved opslaget 27.12.2026, så oplysningerne om adgang og login bygger på omtale fra tredjepart. Appen åbner siderne efter et ja og sender intet.
+
+**B-56 Fund med ældre dato kræver to bekræftelser.** Et søgefund fører kun til et rødt forslag, når brugeren både har kontrolleret publiceringsdatoen og sammenfaldet, og datoen ligger før det påståede tidspunkt.
+
+**B-57 To præciseringer af hårde fund.** En gyldig signatur fra en *ukendt* udsteder, der angiver AI, giver Orange ligesom usignerede metadata, fordi alle kan lave et certifikat. En signatur, der kun er ugyldig på grund af et udløbet certifikat, giver Gul for oprindelse i stedet for manipulation, fordi filens indhold stadig passer.
+
+**B-58 Vurderinger overskrives ikke.** Hver ændring er en ny post, og den seneste gælder. En vurdering kræver mindst ét fund eller en begrundelse, undtagen Uafklaret. Lilla kan kun vælges under generativ AI. Konklusioner, der modsiger hinanden, giver en advarsel, men spærres ikke.
+
+**B-59 Maskinelle poster er låst.** Journalposter fra detektorer og AI-assistenter har feltet `maskinel` og kan kun have kategorien AI-vurdering. Det håndhæves ved visning, lagring og import.
+
+**B-60 Analyseprompt.** Ud over kravets felter er fotograf og oprindelig URL slået fra som standard, fordi de også kan afsløre kilden. Prompten beder udtrykkeligt om ikke at give procenter eller identificere privatpersoner. Ukendte felter i svaret udelades ved import, så en procent fra modellen aldrig vises.
+
+**B-61 Tjekliste.** Hvert svar gemmes straks. Journalen noterer hver mulig eller dokumenteret uregelmæssighed, men ikke hvert "Ingen bemærkninger". Vejledning og naturlige forklaringer er appens egne.
+
 ## 3. Kendte risici
+
+- Leverandørernes kontroller af vandmærker kan flytte adresse eller ændre vilkår. Adresserne står samlet i `js/kerne/tjenester.js`.
+- Analyseprompten er ikke prøvet hos en rigtig AI-assistent. En model kan svare med en opbygning, som importen afviser.
 
 - Lange videoer er ikke prøvet. Gennemgangen kan afbrydes, men resultatet går tabt, når man forlader siden undervejs. FFmpeg er langsom og kan løbe tør for hukommelse ved store filer.
 - OCR er kun prøvet på tydelig, trykt tekst. Skilte i fotos vil give flere fejl.
