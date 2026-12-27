@@ -1,0 +1,89 @@
+"""Laver testfiler med kendt facit til VERIFIKATION.
+
+Brug:  python3 test/lav-testfiler.py
+Kræver: pillow, numpy, pillow-heif og ffmpeg.
+Alt indhold er syntetisk. Læg aldrig rigtigt sagsmateriale i repoet.
+"""
+import json
+import subprocess
+from pathlib import Path
+
+import numpy as np
+import pillow_heif
+from PIL import Image, ImageDraw, ImageFont
+
+UD = Path(__file__).parent / "filer"
+UD.mkdir(exist_ok=True)
+pillow_heif.register_heif_opener()
+rng = np.random.default_rng(20261227)
+
+
+def motiv(b=1200, h=800):
+    """Blød baggrund med støj og figurer, så komprimering og hashes har noget at arbejde med."""
+    y, x = np.mgrid[0:h, 0:b]
+    a = np.stack([90 + 90 * y / h, 120 + 60 * x / b, 200 - 90 * y / h], -1)
+    a = np.clip(a + rng.normal(0, 6, a.shape), 0, 255).astype("uint8")
+    im = Image.fromarray(a)
+    d = ImageDraw.Draw(im)
+    for _ in range(40):
+        cx, cy, r = rng.integers(0, b), rng.integers(h // 2, h), rng.integers(8, 60)
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=tuple(int(v) for v in rng.integers(0, 255, 3)))
+    return im
+
+
+im = motiv()
+
+# Kendte metadata. Koordinaterne er et punkt i Næstved.
+ex = Image.Exif()
+ex[0x010F] = "Testkamera"
+ex[0x0110] = "Model A-1"
+ex[0x0131] = "lav-testfiler.py"
+ex[0x013B] = "Søren Ågård (fiktiv)".encode("utf-8")  # UTF-8, som de fleste programmer skriver
+ex[0x0112] = 1
+i = ex.get_ifd(0x8769)
+i[0x9003] = "2024:06:21 13:15:00"
+i[0x9011] = "+02:00"
+i[0x829A] = (1, 250)
+i[0x829D] = (28, 10)
+i[0x8827] = 200
+g = ex.get_ifd(0x8825)
+g[1], g[2] = "N", (55.0, 13.0, 47.64)
+g[3], g[4] = "E", (11.0, 45.0, 39.24)
+im.save(UD / "exif.jpg", quality=90, exif=ex)
+im.save(UD / "uden-metadata.jpg", quality=90)
+im.save(UD / "test.tiff", compression="tiff_lzw")
+im.save(UD / "test.heic", quality=80)
+
+# Tekst til OCR
+t = Image.new("RGB", (1100, 420), "white")
+d = ImageDraw.Draw(t)
+f = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 56)
+d.text((40, 40), "Rådhuspladsen 12", fill="black", font=f)
+d.text((40, 150), "Købmandsgården åben", fill="black", font=f)
+d.text((40, 260), "Kør forsigtigt i byen", fill="black", font=f)
+t.save(UD / "tekst.png")
+
+# Video: tre scener á 2 sekunder, 25 billeder i sekundet, lydtone 440 Hz.
+KILDE = ["-f", "lavfi", "-i", "color=c=0x204080:s=640x360:r=25:d=2",
+         "-f", "lavfi", "-i", "testsrc=s=640x360:r=25:d=2",
+         "-f", "lavfi", "-i", "color=c=0xc04020:s=640x360:r=25:d=2",
+         "-f", "lavfi", "-i", "sine=f=440:d=6",
+         "-filter_complex", "[0][1][2]concat=n=3:v=1[v]", "-map", "[v]", "-map", "3:a"]
+
+
+def video(navn, *arg):
+    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", *KILDE, *arg, str(UD / navn)], check=True)
+
+
+video("scener.webm", "-c:v", "libvpx-vp9", "-b:v", "300k", "-c:a", "libopus")
+video("scener.mp4", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac",
+      "-metadata", "creation_time=2024-06-21T11:15:00Z")
+video("scener.avi", "-c:v", "mpeg4", "-c:a", "mp3")
+
+FACIT = {
+    "exif.jpg": {"model": "Model A-1", "fotograf": "Søren Ågård (fiktiv)", "tid": "2024:06:21 13:15:00", "zone": "+02:00",
+                 "lat": 55.2299, "lng": 11.7609, "bredde": 1200, "hoejde": 800},
+    "scener": {"varighed": 6.0, "fps": 25, "sceneskift": [2.0, 4.0], "bredde": 640, "hoejde": 360},
+    "tekst.png": ["Rådhuspladsen 12", "Købmandsgården åben", "Kør forsigtigt i byen"],
+}
+(UD / "facit.json").write_text(json.dumps(FACIT, ensure_ascii=False, indent=1), encoding="utf-8")

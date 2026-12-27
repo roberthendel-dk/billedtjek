@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' blob: data: https://archive-api.open-meteo.com https://opendataapi.dmi.dk; base-uri 'none'; form-action 'none'">
+<title>Teknisk prøve – VERIFIKATION</title>
+<link rel="icon" href="../ikoner/favicon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:light dark;--f:#f5f6f8;--k:#fff;--t:#172033;--s:#56617a;--l:#d9dee8;--a:#2563eb}
+@media(prefers-color-scheme:dark){:root{--f:#0d1422;--k:#162033;--t:#e8ecf5;--s:#a5b0c7;--l:#2b3852;--a:#7ea6ff}}
+body{margin:0;background:var(--f);color:var(--t);font:15px/1.5 system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:24px;margin:0 0 6px}p{max-width:70ch;color:var(--s);margin:0 0 16px}
+button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--l);background:var(--k);color:var(--t);cursor:pointer;margin:0 8px 8px 0}
+button.p{background:#2563eb;border-color:#2563eb;color:#fff}button:disabled{opacity:.5}
+button:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.r{overflow-x:auto;background:var(--k);border:1px solid var(--l);border-radius:10px;margin:12px 0 24px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--l);vertical-align:top}
+tr:last-child td{border:0}td:nth-child(3){white-space:nowrap}td:last-child{overflow-wrap:anywhere;color:var(--s)}
+.ok{color:#15803d}.fejl{color:#c02626}@media(prefers-color-scheme:dark){.ok{color:#5fd38a}.fejl{color:#ff8a8a}}
+</style>
+</head>
+<body><main>
+<h1>Teknisk prøve</h1>
+<p>Siden kører de tunge biblioteker på testfiler med kendt facit. Alt sker i din browser. Kør den i hver browser, du vil bruge, og kopiér resultatet. Der hentes ca. 65 MB.</p>
+<div><button class="p" id="alle">Kør alle lokale prøver</button><button id="kopi" disabled>Kopiér resultat</button></div>
+<div class="r"><table><thead><tr><th>Prøve</th><th>Resultat</th><th>Tid</th><th>Detaljer</th></tr></thead><tbody id="ud"></tbody></table></div>
+<h2>Vejrtjenester</h2>
+<p>Denne prøve er ekstern. Trykker du på knappen, sendes en forespørgsel til Open-Meteo og DMI om vejret ved Næstved 21. juni 2024. Tjenesterne kan se din IP-adresse. Der sendes ingen filer.</p>
+<button id="net">Prøv Open-Meteo og DMI</button>
+<div class="r"><table><tbody id="netud"></tbody></table></div>
+</main>
+<script type="module" src="proever.js"></script></body></html>

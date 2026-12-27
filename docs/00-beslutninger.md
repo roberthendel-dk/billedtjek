@@ -1,0 +1,70 @@
+# Beslutningslog
+
+Går forud for prompten og kravspecifikationen. Fase 0, 27.12.2026.
+
+## 1. Resultat af den tekniske prøve
+
+Kørt i Chromium 159 på Linux fra undermappen `/billedtjek/` over HTTPS, uden særlige headere og med streng Content-Security-Policy. `crossOriginIsolated` var `false` som på GitHub Pages. **Firefox, Safari og selve GitHub Pages er ikke prøvet.** Browserne kunne ikke hentes i udviklingsmiljøet. De prøves manuelt med `proever/`.
+
+| Bibliotek | Version | Licens | Størrelse | Resultat | Valg |
+|---|---|---|---|---|---|
+| ExifReader | 4.59.0 | MPL-2.0 | 0,2 MB | Bestået. Dato, tidszone, GPS og æ/ø/å læses korrekt | Bruges |
+| exifr | 7.1.3 | MIT | – | Ikke prøvet | Fravalgt. ExifReader klarede facit |
+| @contentauth/c2pa-web | 0.17.5 | MIT | 9,4 MB | Bestået på gyldig, ugyldig og manglende signatur | Bruges |
+| mediainfo.js | 0.3.9 | BSD-2 | 2,7 MB | Bestået på WebM, MP4 og AVI | Bruges |
+| @ffmpeg/ffmpeg + core | 0.13.0 | MIT + GPL-2.0-or-later | 34,8 MB | Bestået. 6 sekunder lille video konverteret på ca. 2 sekunder | Bruges, hentes kun ved behov. Se B-05 |
+| Tesseract.js (dansk, engelsk) | 7.0.0 | Apache-2.0 | 16,5 MB i alt, ca. 9 MB hentes | Bestået. Tydelig dansk tekst læst fejlfrit | Bruges |
+| libheif-js | 1.23.7 | LGPL-3.0 | 1,5 MB | Bestået | Bruges, når browseren ikke selv kan |
+| UTIF2 + pako | 4.1.0 / 3.0.3 | MIT | 0,1 MB | Bestået med LZW-TIFF | Bruges |
+| MozJPEG (@jsquash/jpeg) | 1.6.0 | Apache-2.0 | 0,3 MB | Bestået | Bruges til ELA, så koderen er den samme i alle browsere |
+| Leaflet | 1.9.4 | BSD-2 | 0,2 MB | Bestået uden fliser | Bruges |
+| SunCalc | 2.1.4 | BSD-2 | 25 kB | Bestået mod beregnet solhøjde | Bruges |
+| tz-lookup | 6.1.25 | CC0 | 73 kB | Bestået | Bruges |
+| pdfmake | 0.3.16 | MIT | 1,7 MB | Bestået. Tre sider, æ/ø/å kan læses maskinelt | Bruges |
+| OpenCV.js | 5.0.0 | Apache-2.0 | 13,3 MB | Ikke prøvet | Fravalgt. Filtre, kanter og kopierede områder skrives selv |
+| ONNX Runtime Web | 1.31.1 | MIT | fra 14,8 MB | Ikke prøvet | Fravalgt sammen med AI-modellen, se B-06 |
+
+## 2. Beslutninger
+
+**B-01 Navn.** Appen hedder VERIFIKATION på skærmen. Repoet hedder `billedtjek`.
+
+**B-02 Lagring.** Originalfiler gemmes ikke som standard. Det kan slås til pr. sag.
+
+**B-03 Fortrolig tilstand håndhæves af både CSP og service worker.** Prøvet med et kald til en anden server:
+
+| Spærring | Side | Worker fra fil | Worker fra blob |
+|---|---|---|---|
+| Ingen | slap igennem | slap igennem | slap igennem |
+| CSP sat, mens siden er åben | spærret | **slap igennem** | spærret |
+| Service worker alene | spærret | spærret | spærret |
+| Begge | spærret | spærret | spærret |
+
+En service worker kan blive genstartet af browseren og glemmer så sin tilstand. Derfor **spærrer den som udgangspunkt alt eksternt** og åbner kun for navngivne tjenester, efter at siden har givet besked. Glemmer den tilstanden, er resultatet spærret, ikke åbent. Er service workeren ikke aktiv i en fortrolig sag, startes C2PA, FFmpeg og Tesseract ikke.
+
+**B-04 C2PA.** `remoteManifestFetch` er slået **til** som standard i biblioteket og sættes altid til `false`. `ocspFetch` sættes også til `false`. En testfil med eksternt manifest gav adressen, men intet kald. Den vises som "Kunne ikke undersøges: signaturen ligger på en ekstern adresse", og brugeren kan vælge at hente den. Biblioteket kræver HTTPS, når dets worker ligger i en fil, så lokal udvikling skal også ske over HTTPS. Tillidslisterne er hentet 27.12.2026 fra `c2pa-org/conformance-public`. **Tilstanden "gyldig og betroet" er ikke prøvet**, fordi ingen af testfilerne er signeret af en udsteder på listen. En sådan fil skal findes i fase 2.
+
+**B-05 Licens. AFVENTER AFGØRELSE.** FFmpegs kerne er GPL-2.0-or-later. Anbefaling: udgiv projektet under GPL-3.0-or-later, som passer med alle valgte biblioteker. Alternativet er at undvære FFmpeg. Så kan AVI og andre formater, browseren ikke afspiller, ikke vises, men de tekniske oplysninger kan stadig læses. Projektet får ingen licensfil, før det er afgjort.
+
+**B-06 Ingen lokal AI-detektor i version 1.0.** Kravene i promptens afsnit 7 er ikke opfyldt:
+
+- `onnx-community/CommunityForensics-DeepfakeDet-ViT-ONNX` oplyser 97,2 % træfsikkerhed og 2,1 % falske positive, men kalder selv tallene ubekræftede.
+- `angelhd25/ull-ai-image-detector` fejlmarkerer ca. 10 % af ægte billeder i en blandet webtest og er delvist trænet på data med ikke-kommerciel licens.
+- Hugging Face kunne ikke nås fra udviklingsmiljøet, så kravet om samme resultat i browseren som i modellens oprindelige miljø kunne ikke kontrolleres.
+
+Modulet viser "Ingen lokal detektor er tilgængelig". Metadata, C2PA, tjekliste og manuel registrering af eksterne detektorer bygges som planlagt.
+
+**B-07 Kortfliser og referrer.** OpenStreetMap kræver, at siden sender en `Referer`. Prompten kræver `no-referrer`. Løsning: `no-referrer` gælder hele appen, og kun kortfliserne får `strict-origin-when-cross-origin`. OpenStreetMap kan så se appens domæne og det kortudsnit, der vises, men ikke sagen. Fliser må ikke hentes til offlinebrug.
+
+**B-08 Vejr.** Open-Meteo er gratis til ikke-kommerciel brug og er modeldata. DMI's frie data kræver siden 2.12.2025 ingen nøgle og giver rigtige observationer. DMI bliver derfor førstevalg i Danmark, og Open-Meteo bruges uden for Danmark og længere fra en målestation. **Om begge kan kaldes direkte fra en browser, er ikke bekræftet.** Prøves med knappen i `proever/`.
+
+**B-09 Omvendt billedsøgning.** Google og TinEye dokumenterer, at man selv kan indsætte et billede eller en billedadresse på deres side. Jeg fandt ingen dokumentation for et direkte søgelink, som andre sider må bruge. Alle fire tjenester får derfor samme arbejdsgang: kopiér billede eller adresse, åbn tjenesten, indsæt selv. Bings og Yandex' vejledninger kontrolleres i fase 4.
+
+**B-10 Ikon.** Objektiv som glas i et forstørrelsesglas. Flueben er fravalgt, fordi det kan læses som "godkendt".
+
+## 3. Kendte risici
+
+- Rigtig optaget video er langt større end testvideoen. FFmpeg med én tråd kan være for langsom. Grænser fastsættes i fase 5 ud fra målinger på rigtige filer.
+- OCR er kun prøvet på tydelig, trykt tekst. Skilte i fotos vil give flere fejl.
+- MozJPEG skal give fingeraftrykket `48edeec5a4ff` i alle browsere. Det er kun bekræftet i Chromium.
+- Alle projekter på `roberthendel-dk.github.io` deler browserlager. Eget subdomæne anbefales før fortroligt materiale.
+- GitHub Pages har en blød grænse på 100 GB trafik om måneden. Med ca. 65 MB ved første brug af alle moduler er der god plads.

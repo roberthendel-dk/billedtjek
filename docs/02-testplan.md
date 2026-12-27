@@ -1,0 +1,40 @@
+# Testplan
+
+Status er **bestået**, **ikke bestået** eller **ikke gennemført** med årsag.
+
+## Udført i fase 0
+
+| Test | Status |
+|---|---|
+| 16 lokale prøver i Chromium 159 med kendt facit | Bestået |
+| Ingen eksterne kald under de lokale prøver | Bestået |
+| Spærring for netkald fra side, worker og blob-worker | Bestået, når CSP og service worker bruges sammen |
+| Dansk tekst i PDF kan læses maskinelt | Bestået |
+| Skitser i lys og mørk visning ved 1440 px og lys ved 1024 px | Bestået, intet vandret overløb |
+| Firefox | Ikke gennemført, browseren kunne ikke hentes |
+| Safari på Mac og iPad | Ikke gennemført, kræver rigtig enhed |
+| Udgivet GitHub Pages | Ikke gennemført, siden er ikke slået til |
+| Open-Meteo og DMI fra browser | Ikke gennemført, adgang er spærret i udviklingsmiljøet |
+| Gyldig og betroet C2PA-signatur | Ikke gennemført, testfil mangler |
+| Rigtige kamerabilleder | Ikke gennemført, testfilerne er syntetiske |
+
+## Manuel prøve
+
+1. Slå GitHub Pages til: Settings → Pages → Deploy from a branch → `main` og `/ (root)`.
+2. Åbn `https://roberthendel-dk.github.io/billedtjek/proever/` i Safari, Firefox og Chrome.
+3. Tryk **Kør alle lokale prøver**, vent, og tryk **Kopiér resultat**.
+4. Tryk **Prøv Open-Meteo og DMI**, og notér resultatet.
+
+## Kommende faser
+
+| Fase | Vigtigste test |
+|---|---|
+| 1 | Data efter genindlæsning, forkert fil afvises, fuldt lager, ugyldig JSON, sletning, midlertidig sag efterlader intet |
+| 2 | Metadata mod uafhængigt værktøj, tidszoner, alle fem C2PA-tilstande |
+| 3 | Kopieret område på kendt plads findes, markeringer følger med ved rotation og zoom, ELA er ens i alle browsere |
+| 4 | Ingen kald før klik, sol og afstand mod facit, neutral søgefil uden metadata |
+| 5 | Sceneskift ved 2,0 og 4,0 sekunder, variabel billedfrekvens, store filer, afbrydelse |
+| 6 | Bløde indikationer udløser aldrig et statusforslag, importeret tekst vises aldrig som HTML |
+| 7 | Unikke testord findes ikke i den anonymiserede PDF, hel fortrolig sag uden ét eksternt kald, offlinebrug |
+
+Testfiler laves med `python3 test/lav-testfiler.py`. Facit ligger i `test/filer/facit.json`. Filerne `c2pa-*.jpg` er officielle testfiler fra `contentauth/c2pa-rs` (MIT eller Apache-2.0).

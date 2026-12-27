@@ -1,0 +1,27 @@
+{
+ "exif.jpg": {
+  "model": "Model A-1",
+  "fotograf": "Søren Ågård (fiktiv)",
+  "tid": "2024:06:21 13:15:00",
+  "zone": "+02:00",
+  "lat": 55.2299,
+  "lng": 11.7609,
+  "bredde": 1200,
+  "hoejde": 800
+ },
+ "scener": {
+  "varighed": 6.0,
+  "fps": 25,
+  "sceneskift": [
+   2.0,
+   4.0
+  ],
+  "bredde": 640,
+  "hoejde": 360
+ },
+ "tekst.png": [
+  "Rådhuspladsen 12",
+  "Købmandsgården åben",
+  "Kør forsigtigt i byen"
+ ]
+}
