@@ -2,7 +2,7 @@
 
 Webapp, der hjælper journalister med at undersøge billeder og videoer. Alt arbejde foregår i browseren. Udviklet af RH.
 
-**Version 1.0.0.** Du kan oprette undersøgelser, få filer analyseret automatisk, holde metadata op mod kildens oplysninger, kontrollere digitale signaturer, analysere billeder og video, læse tekst, søge omvendt på billeder, sammenligne steder, sol og vejr, undersøge oplysninger om AI, føre journal, samle en vurdering og lave en intern eller anonymiseret rapport.
+**Version 1.0.1.** Du kan oprette undersøgelser, få filer analyseret automatisk, holde metadata op mod kildens oplysninger, kontrollere digitale signaturer, analysere billeder og video, læse tekst, søge omvendt på billeder, sammenligne steder, sol og vejr, undersøge oplysninger om AI, føre journal, samle en vurdering og lave en intern eller anonymiseret rapport.
 
 Begynd med [brugervejledningen](https://roberthendel-dk.github.io/billedtjek/vejledning.html). Se [funktionsstatus](docs/funktionsstatus.md) for, hvad appen kan og ikke kan, og [sikkerhed](docs/sikkerhed.md), før du arbejder med fortroligt materiale.
 
@@ -43,12 +43,12 @@ Undersøgelser ligger kun i den browser, du bruger. Lageret er ikke krypteret, o
 
 Appen kan installeres i Chrome og Edge fra adresselinjen, i Safari på Mac med **Arkiv → Føj til Dock** og på iPad med **Del → Føj til hjemmeskærm**. Under **Indstillinger** kan alle biblioteker hentes på én gang, så analyserne virker uden net.
 
-Vil du lægge appen et andet sted end GitHub Pages, så pak `verifikation-1.0.0.zip` ud på et webhotel med HTTPS. Den virker ikke ved at dobbeltklikke på `index.html`.
+Vil du lægge appen et andet sted end GitHub Pages, så pak `verifikation-1.0.1.zip` ud på et webhotel med HTTPS. Den virker ikke ved at dobbeltklikke på `index.html`.
 
 ## Kendte begrænsninger
 
 - Ingen metode i appen kan alene vise, om et materiale er ægte.
-- Appen er afprøvet i Chromium. Firefox, Safari og iPad er ikke afprøvet.
+- Appen er afprøvet i Chromium. I Safari er kun programlogikken i `test.html` kørt. Firefox og iPad er ikke afprøvet.
 - Der er ingen AI-detektor i appen, og SynthID kan ikke aflæses.
 - Kopierede områder findes ikke, hvis de er drejet, spejlet eller skaleret.
 - Videoer over ti minutter eller 1 GB er ikke afprøvet.
@@ -87,6 +87,7 @@ Repoet er offentligt. Læg aldrig rigtigt sagsmateriale her.
 
 | Version | Indhold |
 |---|---|
+| 1.0.1 | Nyt forsøg, når hentningen af en af appens filer bliver afbrudt |
 | 1.0.0 | Rapport, kontrol af anonymisering, brug uden net, brugervejledning og funktionsstatus |
 | 0.6.0 | AI-detektion, visuel tjekliste, analyseprompt og samlet vurdering |
 | 0.5.0 | Videoanalyse |
