@@ -4,9 +4,11 @@ import { TJENESTER, SOEGETJENESTER } from '../kerne/tjenester.js';
 import { tidskode } from '../analyse/video.js';
 import { PUNKTER, SVAR } from '../analyse/tjekliste.js';
 import { DIMENSIONER, STATUSSER, KONKLUSIONER } from '../analyse/vurdering.js';
+import { MEDTAG } from '../analyse/rapport.js';
 import { FELTER } from '../analyse/aiprompt.js';
 import { METODER, VIDEOMETODER } from '../analyse/forklaringer.js';
 export const FELTNAVNE = { titel: 'arbejdstitel', beskrivelse: 'beskrivelse', paastand: 'påstand', paastaaetTid: 'påstået tidspunkt', paastaaetSted: 'påstået sted', fotograf: 'påstået fotograf', kilde: 'kilde', kildetype: 'kildetype', modtaget: 'modtaget', modtagetVia: 'modtaget via', url: 'oprindelig URL', noter: 'egne noter', tags: 'tags', arbejdsstatus: 'status', gemOriginaler: 'lagring af originalfiler', gemMiniaturer: 'lagring af miniaturer' };
+const lille = s => /^[A-ZÆØÅ]{2}/.test(s) ? s : s[0].toLowerCase() + s.slice(1); // lader AI, GPS og SHA stå med stort
 const T = {
   'sag-oprettet': d => d.midlertidig ? 'Midlertidig undersøgelse oprettet' : 'Undersøgelse oprettet',
   'sag-aendret': d => 'Sagsoplysninger ændret: ' + d.felter.map(f => FELTNAVNE[f] || f).join(', '),
@@ -38,10 +40,11 @@ const T = {
   'detektor-registreret': (d, f) => `Resultat fra ${d.sted === 'lokal' ? 'lokal' : 'ekstern'} AI-detektor registreret for ${f(d.fil)}: ${d.model}`, 'detektor-slettet': (d, f) => `Resultat fra en AI-detektor slettet for ${f(d.fil)}`, 'vandmaerke-aabnet': d => `Kontrol af vandmærke åbnet hos ${d.tjeneste}`,
   'prompt-kopieret': (d, f) => `Analyseprompt om ${f(d.fil)} kopieret. Oplysninger valgt til: ${d.felter.map(x => FELTER.find(y => y.id === x)?.navn.toLowerCase() || x).join(', ') || 'ingen'}${d.redigeret ? '. Teksten er rettet før kopiering' : ''}`,
   'ai-svar-importeret': (d, f) => `Svar fra ekstern AI-assistent importeret for ${f(d.fil)}: ${d.model}. Maskinel vurdering`, 'ai-svar-slettet': (d, f) => `Svar fra ekstern AI-assistent slettet for ${f(d.fil)}`,
-  'vurdering-aendret': d => `Vurdering af ${(DIMENSIONER[d.dimension]?.[0] || 'ukendt').toLowerCase()} ${d.fra ? `ændret fra ${STATUSSER[d.fra]} til` : 'sat til'} ${STATUSSER[d.til] || 'ukendt'}${d.forslag ? '. Appens forslag er godkendt' : ''}`,
-  'forslag-afvist': d => `Appens forslag om ${(DIMENSIONER[d.dimension]?.[0] || 'ukendt').toLowerCase()} afvist: ${STATUSSER[d.status] || 'ukendt'}`, 'afvisning-fortrudt': d => `Et afvist forslag om ${(DIMENSIONER[d.dimension]?.[0] || 'ukendt').toLowerCase()} vises igen`,
+  'vurdering-aendret': d => `Vurdering af ${lille(DIMENSIONER[d.dimension]?.[0] || 'ukendt')} ${d.fra ? `ændret fra ${STATUSSER[d.fra]} til` : 'sat til'} ${STATUSSER[d.til] || 'ukendt'}${d.forslag ? '. Appens forslag er godkendt' : ''}`,
+  'forslag-afvist': d => `Appens forslag om ${lille(DIMENSIONER[d.dimension]?.[0] || 'ukendt')} afvist: ${STATUSSER[d.status] || 'ukendt'}`, 'afvisning-fortrudt': d => `Et afvist forslag om ${lille(DIMENSIONER[d.dimension]?.[0] || 'ukendt')} vises igen`,
   'konklusion-aendret': d => d.konklusioner.length ? `Journalistisk konklusion godkendt: ${d.konklusioner.map(k => KONKLUSIONER[k] || k).join('; ')}` : 'Journalistisk konklusion fjernet',
   'eksporteret': d => 'Undersøgelsen eksporteret som JSON' + (d.originaler ? ' med originalfiler' : ' uden originalfiler'),
+  'rapport-lavet': d => `${d.anonym ? 'Anonymiseret' : 'Intern'} rapport ${d.udskrift ? 'åbnet til udskrift' : 'hentet som PDF'}${d.anonym && d.medtaget?.length ? '. Medtaget efter aktivt valg: ' + d.medtaget.map(k => lille(MEDTAG[k]?.[0] || 'ukendt')).join('; ') : ''}`,
   'importeret': () => 'Undersøgelsen importeret fra JSON', 'gemt-permanent': () => 'Midlertidig undersøgelse gemt permanent',
   'post-slettet': () => 'En manuel journalpost blev slettet',
 };

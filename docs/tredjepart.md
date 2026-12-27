@@ -16,6 +16,7 @@ Hentet fra npm 27.12.2026. `c2pa-web.js` og `pako.min.js` er samlet til én fil 
 | `vendor/libheif/` | libheif-js 1.23.7 | LGPL-3.0 | https://github.com/catdad-experiments/libheif-js |
 | `vendor/utif/` | utif2 4.1.0 og pako 3.0.3 | MIT (pako: se LICENSE-pako) | npm: utif2 og pako |
 | `vendor/pdfmake/` | pdfmake 0.3.16 med skrifttypen Roboto | MIT | https://github.com/bpampuch/pdfmake |
+| `vendor/pdfjs/` | pdfjs-dist 6.5.438, legacy-udgaven (PDF.js) | Apache-2.0 | https://github.com/mozilla/pdf.js |
 | `vendor/mozjpeg/` | @jsquash/jpeg 1.6.0 (MozJPEG) | Apache-2.0 | https://github.com/jamsinclair/jSquash |
 
 ## SHA-256
@@ -57,6 +58,8 @@ a7c4b12169817e779ff4af137981393ae924944e167ad1bd95747c9199162d3e  vendor/mozjpeg
 24d4177f1c4963e2058b107189249651c61fdef125570e79b1dfb63c8bb49326  vendor/mozjpeg/mozjpeg_enc.wasm
 28badb36711234eadc7b7e02fbf645de1a33ded496db18fb975fd82d888a35e4  vendor/pdfmake/pdfmake.min.js
 f3db5ac36ce8c9a6a3f55d5d00c2a0e21a3d7698db149dff22f4e670ffcfd5c4  vendor/pdfmake/vfs_fonts.js
+522ad2c83bc8a0010e7f0cc60d0892b77c8d2bf2c9702dc12288311d94270f42  vendor/pdfjs/pdf.min.mjs
+b4c8353ded0d88d2e2009574a29eb4e0c3ff7e942ecdf51ef5f71566a9667f31  vendor/pdfjs/pdf.worker.min.mjs
 c6d9b43a0ff321751f5c8bb8149328036b3114ab538682ca9e94d72c1a30dd7c  vendor/suncalc/index.js
 eef5f8b2f8e20e150680b20adaec4a60babafee3adbe8a94583c81fee46e8680  vendor/tesseract/kerne/tesseract-core-lstm.wasm.js
 861a536cf9ef8e63cb644d57bab39c388f37f7d6b6f60024b741c5f6b39a59b3  vendor/tesseract/kerne/tesseract-core-relaxedsimd-lstm.wasm.js

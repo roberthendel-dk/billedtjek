@@ -2,7 +2,9 @@
 
 Webapp, der hjælper journalister med at undersøge billeder og videoer. Alt arbejde foregår i browseren. Udviklet af RH.
 
-**Version 0.6.0 (fase 6 af 7).** Du kan oprette undersøgelser, få filer analyseret automatisk, holde metadata op mod kildens oplysninger, kontrollere digitale signaturer, analysere billeder, læse tekst i billeder, gennemgå video billede for billede, finde sceneskift og gentagelser, hente enkeltbilleder og lyd, søge omvendt på billeder, sammenligne positioner på kort, beregne solens placering, hente historisk vejr, undersøge oplysninger om AI, gennemgå en visuel tjekliste, lave en analyseprompt til en ekstern AI-assistent, samle en vurdering, føre journal, søge i arkivet samt eksportere og importere. Rapporten er endnu ikke bygget og vises ikke.
+**Version 1.0.0.** Du kan oprette undersøgelser, få filer analyseret automatisk, holde metadata op mod kildens oplysninger, kontrollere digitale signaturer, analysere billeder og video, læse tekst, søge omvendt på billeder, sammenligne steder, sol og vejr, undersøge oplysninger om AI, føre journal, samle en vurdering og lave en intern eller anonymiseret rapport.
+
+Begynd med [brugervejledningen](https://roberthendel-dk.github.io/billedtjek/vejledning.html). Se [funktionsstatus](docs/funktionsstatus.md) for, hvad appen kan og ikke kan, og [sikkerhed](docs/sikkerhed.md), før du arbejder med fortroligt materiale.
 
 ## Eksterne tjenester
 
@@ -37,6 +39,21 @@ Alle projekter på `roberthendel-dk.github.io` deler browserlager og kan teknisk
 
 Undersøgelser ligger kun i den browser, du bruger. Lageret er ikke krypteret, og browseren kan slette det. Tryk **Eksportér** på undersøgelsens overblik, og gem filen et sikkert sted. JSON-filen er heller ikke krypteret.
 
+## Installation på computeren
+
+Appen kan installeres i Chrome og Edge fra adresselinjen, i Safari på Mac med **Arkiv → Føj til Dock** og på iPad med **Del → Føj til hjemmeskærm**. Under **Indstillinger** kan alle biblioteker hentes på én gang, så analyserne virker uden net.
+
+Vil du lægge appen et andet sted end GitHub Pages, så pak `verifikation-1.0.0.zip` ud på et webhotel med HTTPS. Den virker ikke ved at dobbeltklikke på `index.html`.
+
+## Kendte begrænsninger
+
+- Ingen metode i appen kan alene vise, om et materiale er ægte.
+- Appen er afprøvet i Chromium. Firefox, Safari og iPad er ikke afprøvet.
+- Der er ingen AI-detektor i appen, og SynthID kan ikke aflæses.
+- Kopierede områder findes ikke, hvis de er drejet, spejlet eller skaleret.
+- Videoer over ti minutter eller 1 GB er ikke afprøvet.
+- Rapporten kan ikke vise arabisk, kinesisk og andre tegn uden for latinsk, græsk og kyrillisk.
+
 ## Opdatering af tillidslister til digitale signaturer
 
 1. Hent `C2PA-TRUST-LIST.pem` og `C2PA-TSA-TRUST-LIST.pem` fra mappen `trust-list` i `github.com/c2pa-org/conformance-public`.
@@ -44,6 +61,13 @@ Undersøgelser ligger kun i den browser, du bruger. Lageret er ikke krypteret, o
 3. Hæv tallet i `CACHE` i `sw.js`.
 
 Gør det gerne hver tredje måned. Filerne med `ITL-` er den ældre liste og opdateres ikke længere.
+
+## Opdatering af biblioteker
+
+1. Hent den nye version fra npm eller projektets side, og erstat filerne i mappen under `vendor/`.
+2. Ret version og SHA-256 i `docs/tredjepart.md`. `c2pa-web.js` og `pako.min.js` skal samles med esbuild, se samme fil.
+3. Er der kommet nye filer til, skal de stå i `KERNE` i `sw.js` eller `STORE` i `js/kerne/offline.js`.
+4. Hæv tallet i `BIBLIOTEK` og `CACHE` i `sw.js`, og kør `test.html`.
 
 ## Når appen ændres
 
@@ -55,9 +79,21 @@ Hæv tallet i `CACHE` øverst i `sw.js`, og tilføj nye filer til listen `KERNE`
 
 ## Indhold
 
-`js/` programmet · `workers/` analyse i baggrunden · `vendor/` biblioteker · `docs/` beslutninger, datamodel, testplan, tredjepart og kravspecifikation · `mockups/` skitser fra fase 0 · `ikoner/`
+`js/` programmet · `workers/` analyse i baggrunden · `vendor/` biblioteker · `docs/` beslutninger, datamodel, analysemetoder, sikkerhed, funktionsstatus, testrapport, tredjepart og kravspecifikation · `mockups/` skitser fra fase 0 · `ikoner/`
 
 Repoet er offentligt. Læg aldrig rigtigt sagsmateriale her.
+
+## Versionshistorik
+
+| Version | Indhold |
+|---|---|
+| 1.0.0 | Rapport, kontrol af anonymisering, brug uden net, brugervejledning og funktionsstatus |
+| 0.6.0 | AI-detektion, visuel tjekliste, analyseprompt og samlet vurdering |
+| 0.5.0 | Videoanalyse |
+| 0.4.0 | Omvendt billedsøgning, geolokation, sol og vejr |
+| 0.3.0 | Billedanalyse og tekstgenkendelse |
+| 0.2.0 | Metadata og digitale signaturer |
+| 0.1.0 | Undersøgelser, filanalyse, journal, arkiv og fortrolig tilstand |
 
 ## Licens
 

@@ -169,7 +169,21 @@ Modulet viser "Ingen lokal detektor er tilgængelig". Metadata, C2PA, tjekliste 
 
 **B-61 Tjekliste.** Hvert svar gemmes straks. Journalen noterer hver mulig eller dokumenteret uregelmæssighed, men ikke hvert "Ingen bemærkninger". Vejledning og naturlige forklaringer er appens egne.
 
+**B-62 Forhåndsvisning med PDF.js.** Browsernes egne PDF-visere opfører sig forskelligt, og Safari på iPad viser kun første side i en ramme. PDF.js viser derfor den færdige fil og læser samtidig dens tekst, så kontrollen sker på det, der faktisk bliver udleveret. Det koster ca. 1,9 MB ved første rapport.
+
+**B-63 Anonymiseret rapport er en liste over det tilladte.** Titel, påstand, påstået tid, sted, navne, undersøger, filnavne, metadata, serienumre, SHA-256, billeder, links og egne tekster er alle udeladt fra start. Den kan først hentes, når brugeren har bekræftet at have læst den.
+
+**B-64 Udskrift** åbner samme PDF i en ny fane, hvor browserens egen udskrivning bruges.
+
+**B-65 Skrifttype.** Rapporten bruger Roboto fra pdfmake. Tegn, den ikke dækker, for eksempel arabisk, kinesisk og emojis, erstattes, og brugeren får besked om antallet.
+
+**B-66 Brug uden net.** Appens kerne hentes ved første besøg. De store biblioteker på ca. 63 MB hentes enten ved første brug eller samlet i Indstillinger. De ligger i deres egen cache, så de ikke hentes igen ved en opdatering af appen.
+
+**B-67 Mærkning af bløde indikationer.** Fund, der gemmes fra billedanalyse, videoanalyse og tjekliste, får mærket `styrke: 'bloed'`, så rapporten kan holde dem adskilt fra hårde fund. Fund gemt før version 1.0 står under Øvrige registrerede fund.
+
 ## 3. Kendte risici
+
+- Den anonyme rapport viser tidspunkter for arbejdet i journalen. De kan i sjældne tilfælde pege på, hvornår materialet blev modtaget. Journalen kan fravælges.
 
 - Leverandørernes kontroller af vandmærker kan flytte adresse eller ændre vilkår. Adresserne står samlet i `js/kerne/tjenester.js`.
 - Analyseprompten er ikke prøvet hos en rigtig AI-assistent. En model kan svare med en opbygning, som importen afviser.

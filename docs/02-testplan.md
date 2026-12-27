@@ -1,4 +1,4 @@
-# Testplan
+# Testplan og testrapport
 
 Status er **bestået**, **ikke bestået** eller **ikke gennemført** med årsag.
 
@@ -144,24 +144,47 @@ Alle 120 automatiske prøver bestod i Chromium 159.
 
 Ikke prøvet: svar fra en rigtig AI-assistent, SynthID Detector og OpenAI Verify med en fil, Safari, Firefox og skærmlæser.
 
+## Udført i fase 7
+
+Alle 132 automatiske prøver bestod i Chromium 159.
+
+| Prøve | Resultat |
+|---|---|
+| Unikke testord i alle felter findes ikke i den anonymiserede PDF, hverken i tekst, links eller filens indre | Bestået, også kontrolleret med `pdftotext` og `qpdf` |
+| Hvert valg under Medtag alligevel tilføjer kun sit eget | Bestået |
+| Kontrollen finder navne, filnavne, koordinater, serienumre, SHA-256, mail og telefon | Bestået |
+| Billeder i rapporten er uden EXIF, XMP og IPTC | Bestået |
+| Intern rapport med alle dele, hentning, udskrift og journal | Bestået |
+| Rapport i en fortrolig undersøgelse uden eksterne kald | Bestået |
+| Signatur og rapport uden net, når alt er hentet | Bestået |
+| Funktionsstatus i app og dokument er ens | Bestået |
+| Firefox og WebKit | Ikke gennemført, browserne kunne ikke hentes i udviklingsmiljøet |
+| Installation som app | Ikke gennemført, kræver en rigtig browser |
+| Fuldt browserlager | Ikke gennemført |
+| Skærmlæser og iPad | Ikke gennemført |
+
 ## Manuel prøve
+
+Prøv i Safari på Mac, Safari på iPad og Firefox. Notér browserens version.
+
+| Trin | Forventet |
+|---|---|
+| Åbn `test.html` | "Alle test er bestået" |
+| Opret en undersøgelse med et foto fra telefonen | Miniature, mål og metadata vises |
+| Undersøg signaturen | Et af de fem resultater, ingen fejl |
+| Billedanalyse: ELA, zoom med to fingre på iPad | Billedet følger fingrene |
+| Videoanalyse: gå ét billede frem | Tidskoden ændres med ét billede |
+| Rapport: Vis rapport, hent og udskriv | Alle sider vises, og udskriften svarer til PDF'en |
+| Indstillinger: Hent alt til brug uden net, slå nettet fra, og genindlæs | Undersøgelsen kan åbnes, og signaturen kan undersøges |
+| Installér appen | Den åbner i sit eget vindue |
+| Gennemfør en fortrolig undersøgelse med browserens netværksvisning åben | Kun kald til appens egen adresse |
+
+### Prøvesiden
 
 1. Slå GitHub Pages til: Settings → Pages → Deploy from a branch → `main` og `/ (root)`.
 2. Åbn `https://roberthendel-dk.github.io/billedtjek/proever/` i Safari, Firefox og Chrome.
 3. Tryk **Kør alle lokale prøver**, vent, og tryk **Kopiér resultat**.
 4. Åbn `test.html` samme sted. Den skal ende med "Alle test er bestået".
 5. Tryk **Prøv Open-Meteo og DMI**, og notér resultatet.
-
-## Kommende faser
-
-| Fase | Vigtigste test |
-|---|---|
-| 1 | Data efter genindlæsning, forkert fil afvises, fuldt lager, ugyldig JSON, sletning, midlertidig sag efterlader intet |
-| 2 | Metadata mod uafhængigt værktøj, tidszoner, alle fem C2PA-tilstande |
-| 3 | Kopieret område på kendt plads findes, markeringer følger med ved rotation og zoom, ELA er ens i alle browsere |
-| 4 | Ingen kald før klik, sol og afstand mod facit, neutral søgefil uden metadata |
-| 5 | Sceneskift ved 2,0 og 4,0 sekunder, variabel billedfrekvens, store filer, afbrydelse |
-| 6 | Bløde indikationer udløser aldrig et statusforslag, importeret tekst vises aldrig som HTML |
-| 7 | Unikke testord findes ikke i den anonymiserede PDF, hel fortrolig sag uden ét eksternt kald, offlinebrug |
 
 Testfiler laves med `python3 test/lav-testfiler.py`. Facit ligger i `test/filer/facit.json`. Filerne `c2pa-*.jpg` er officielle testfiler fra `contentauth/c2pa-rs` (MIT eller Apache-2.0). Filerne `rigtig-*` kommer fra `contentauth/example-assets` (MIT). Filerne `signeret-*` er lavet med C2PA-projektets offentlige testcertifikat.

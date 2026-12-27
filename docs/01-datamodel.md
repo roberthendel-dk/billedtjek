@@ -14,7 +14,7 @@ IndexedDB `verifikation-data`, skemaversion 1. ID'er er `crypto.randomUUID()` me
 | `steder` | `ste_` | Art `paastaaet`, `manuel` eller `kendetegn`. Positioner har koordinater, præcision, kilde, note og den stedtekst, de blev sat ud fra. Kendetegn har type, beskrivelse, fil, position og udfald. GPS fra filer gemmes ikke her, men læses fra metadata | sag |
 | `tjekliste` | `tje_` | Punkt, svar (`ikke`, `ingen`, `mulig`, `dokumenteret`, `irrelevant`), note, udsnit, tidskode. Højst én pr. fil og punkt | sag, fil |
 | `vurderinger` | `vur_` | Art `dimension` (dimension, status, begrundelse, grundlag, nøgler på godkendte forslag), `konklusion` (en eller flere konklusioner, begrundelse) eller `afvist` (nøgle på et afvist forslag). Seneste gælder, og de tidligere bevares. Forslag gemmes ikke, men beregnes | sag |
-| `journal` | `jou_` | Tid, automatisk eller manuel, kategori (§15), skabelon og henvisninger eller fri tekst, fil, URL, tidskode, tidligere udgaver, `maskinel` (model og dato) for poster fra detektorer og AI-assistenter. Et fund er en post med kategori | sag |
+| `journal` | `jou_` | Tid, automatisk eller manuel, kategori (§15), skabelon og henvisninger eller fri tekst, fil, URL, tidskode, tidligere udgaver, `maskinel` (model og dato) for poster fra detektorer og AI-assistenter, `styrke` (`bloed`) for fund fra billed- og videoanalyse og tjekliste. Et fund er en post med kategori | sag |
 | `indstillinger` | nøgle | Tema, undersøgers navn, tilladte tjenester | – |
 
 ## Fælles typer
