@@ -8,6 +8,7 @@ Hentet fra npm 27.12.2026. `c2pa-web.js` og `pako.min.js` er samlet til én fil 
 | `vendor/c2pa/` | @contentauth/c2pa-web 0.17.5 og C2PA-tillidslister | MIT | https://github.com/contentauth/c2pa-js og https://github.com/c2pa-org/conformance-public. Den ældre liste (`ITL-`) er fra https://github.com/contentauth/verify-site |
 | `vendor/mediainfo/` | mediainfo.js 0.3.9 | BSD-2-Clause | https://github.com/buzz/mediainfo.js |
 | `vendor/ffmpeg/` | @ffmpeg/ffmpeg 0.13.0 og @ffmpeg/core 0.13.0 | MIT (ffmpeg) og GPL-2.0-or-later (kerne/) | https://github.com/ffmpegwasm/ffmpeg.wasm, også kildekode til kernen |
+| `vendor/mediabunny/` | Mediabunny 1.66.8 | MPL-2.0 | https://github.com/Vanilagy/mediabunny |
 | `vendor/tesseract/` | tesseract.js 7.0.0, tesseract.js-core 7.0.0, sprogdata dan og eng 1.0.0 | Apache-2.0, npm-pakkerne med sprogdata angiver MIT | https://github.com/naptha/tesseract.js |
 | `vendor/leaflet/` | Leaflet 1.9.4 | BSD-2-Clause | https://github.com/Leaflet/Leaflet |
 | `vendor/suncalc/` | SunCalc 2.1.4 | BSD-2-Clause | https://github.com/mourner/suncalc |
@@ -47,6 +48,7 @@ a7837102824184820dfa198d1ebcd109ff6d0ff9a2672a074b9a1b4d147d04c6  vendor/leaflet
 db49d009c841f5ca34a888c96511ae936fd9f5533e90d8b2c4d57596f4e5641a  vendor/leaflet/leaflet.js
 ec22b8b60ac056c354d476168e5e27e8f7db92250a0b6f607a96e52ff11db926  vendor/libheif/libheif.js
 9bf5bc3831018db9c8a44772afe4bdd4580d958564284178de141985606e3ede  vendor/libheif/libheif.wasm
+e3792bdb58f6ea8de3d74a30b380057661a7621447a54df21090a0b3c8da8d8b  vendor/mediabunny/mediabunny.min.mjs
 8849ed8de015e78349a262f08ea9995ae67aa2af5678f80c011cb7e8117c46bd  vendor/mediainfo/MediaInfoModule.wasm
 a463efc10879bb520be4bcc12a9a4b3cf80820512af838a7d6757ef0c4fc3e11  vendor/mediainfo/mediainfo.js
 a6836b2d03d4fdda64b4aef380e6298d7421c070e7e1e4cf13ec129df7aa0b5e  vendor/mozjpeg/mozjpeg_dec.js

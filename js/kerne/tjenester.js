@@ -1,7 +1,8 @@
-// Billedsøgning sker altid i en ny fane, hvor brugeren selv indsætter billedet. Appen sender intet.
+// Billedsøgning sker altid i en ny fane, hvor brugeren selv afleverer billedet. Appen sender intet.
+// maade: 'fil' hentes som billede.jpg, fordi indsæt ikke virker hos Google og Bing (prøvet 27.12.2026 i Chrome på Mac). Ellers udklipsholderen.
 export const SOEGETJENESTER = {
-  google: { navn: 'Google Billeder', url: 'https://images.google.com/', billede: 'Klik på kameraet i søgefeltet, og indsæt med Cmd+V eller Ctrl+V.', adresse: 'Klik på kameraet, og indsæt adressen i linkfeltet.', styrke: 'God til steder, bygninger og genstande.' },
-  bing: { navn: 'Bing Billeder', url: 'https://www.bing.com/images', billede: 'Klik på kameraet i søgefeltet, og indsæt med Cmd+V eller Ctrl+V.', adresse: 'Klik på kameraet, og indsæt adressen.', styrke: 'Finder ofte lignende motiver.' },
+  google: { navn: 'Google Billeder', url: 'https://images.google.com/', maade: 'fil', billede: 'Klik på kameraet i søgefeltet, og vælg eller træk billede.jpg ind.', adresse: 'Klik på kameraet, og indsæt adressen i linkfeltet.', styrke: 'God til steder, bygninger og genstande.' },
+  bing: { navn: 'Bing Billeder', url: 'https://www.bing.com/images', maade: 'fil', billede: 'Klik på kameraet i søgefeltet, og vælg eller træk billede.jpg ind.', adresse: 'Klik på kameraet, og indsæt adressen.', styrke: 'Finder ofte lignende motiver.' },
   tineye: { navn: 'TinEye', url: 'https://tineye.com/', billede: 'Indsæt med Cmd+V eller Ctrl+V på forsiden. Sortér derefter efter ældste.', adresse: 'Indsæt adressen i feltet. Sortér derefter efter ældste.', styrke: 'Finder samme billede, ikke lignende motiver.' },
   yandex: { navn: 'Yandex Images', url: 'https://yandex.com/images/', billede: 'Klik på kameraet i søgefeltet, og indsæt med Cmd+V eller Ctrl+V.', adresse: 'Klik på kameraet, og indsæt adressen.', styrke: 'Dækker russisksprogede sider bedre end de andre. Tjenesten er russisk.' },
 };

@@ -6,10 +6,10 @@ IndexedDB `verifikation-data`, skemaversion 1. ID'er er `crypto.randomUUID()` me
 |---|---|---|---|
 | `sager` | `sag_` | Sagsnummer, titel, beskrivelse, felterne i §3, tags, fortrolig, gem originaler, konklusioner, oprettet, ændret | sagsnummer (entydigt) |
 | `personer` | `per_` | Kilde, afsender, påstået fotograf | sag |
-| `filer` | `fil_` | Navn, format, endelse, MIME, størrelse, mål, SHA-256, filsystemets dato, status og tekniske oplysninger fra filanalysen | sag, sha256 |
+| `filer` | `fil_` | Navn, format, endelse, MIME, størrelse, mål, SHA-256, filsystemets dato, status og tekniske oplysninger fra filanalysen. `afledt` (video, tid, nummer, omkodet) findes på enkeltbilleder fra en video | sag, sha256 |
 | `binaere` | `min:` eller `org:` + filens ID, `uds:` + udsnittets ID | Miniature, original eller udsnit | sag |
 | `analyser` | `ana_` | Fil, metode (`metadata` eller `c2pa`), version, værktøj, tillidslistens dato, resultat, sha256, tid. Højst én pr. fil og metode; en ny kørsel erstatter den gamle, og journalen bevarer sporet | sag |
-| `udsnit` | `uds_` | Fil, art (`markering` eller `ocr`), rektangel i det viste billedes pixels, note, metode og indstilling, læst tekst, områdets type, tid. Billedet ligger i `binaere` som `uds:` + ID | sag |
+| `udsnit` | `uds_` | Fil, art (`markering`, `ocr` eller `tid`), rektangel i det viste billedes pixels, note, metode og indstilling, læst tekst, områdets type, tid. `tid` er en markering i en video og har `fra` i sekunder i stedet for et rektangel. Billedet ligger i `binaere` som `uds:` + ID | sag |
 | `soegefund` | `soe_` | Fil, URL, medie, publiceringsdato (dag, måned eller år), land, beskrivelse, sammenfald, forskelle, relevans, skærmbillede. Billedet ligger i `binaere` som `skd:` + ID | sag |
 | `steder` | `ste_` | Art `paastaaet`, `manuel` eller `kendetegn`. Positioner har koordinater, præcision, kilde, note og den stedtekst, de blev sat ud fra. Kendetegn har type, beskrivelse, fil, position og udfald. GPS fra filer gemmes ikke her, men læses fra metadata | sag |
 | `tjekliste` | `tje_` | Punkt, svar, note, henvisninger | sag, fil |

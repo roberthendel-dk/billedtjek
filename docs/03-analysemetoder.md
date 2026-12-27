@@ -93,6 +93,34 @@ Teksterne er de samme som i appen og kommer fra `js/analyse/forklaringer.js`. In
 - **Kan snyde:** Skrå, slørede og små skilte læses ofte forkert. 0 og O, 1 og I og 5 og S forveksles let.
 - **Beviser ikke:** En læst tekst dokumenterer ikke, hvor billedet er taget. Skilte kan være ændret eller AI-genererede.
 
+## Kontaktark (video)
+
+- **Undersøger:** Henter billeder fra videoen med faste mellemrum og viser dem samlet med tidskoder.
+- **Kig efter:** Steder, hvor lys, vejr, tøj eller omgivelser ikke hænger sammen, og billeder med skilte eller bygninger, der kan bruges til at finde stedet.
+- **Kan snyde:** Korte klip kan ligge mellem to billeder og blive overset. Vælg et mindre interval, hvis du er i tvivl.
+- **Beviser ikke:** Det viser ikke, om videoen er klippet, eller om alt er optaget samme sted.
+
+## Sceneskift og gentagelser (video)
+
+- **Undersøger:** Sammenligner hvert billede med det forrige og leder efter spring, stillestående billede og forløb, der kommer igen.
+- **Kig efter:** Et spring midt i noget, der skulle være én optagelse, eller et forløb, der bruges to gange for at gøre en hændelse længere.
+- **Kan snyde:** Blitz, eksplosioner og hurtige bevægelser kan ligne klip. Bløde overgange og klip mellem ens billeder overses. Faste kameraer giver mange ens billeder.
+- **Beviser ikke:** Et klip betyder ikke, at videoen er manipuleret. Uden fund kan den stadig være klippet.
+
+## Forskel til forrige billede (video)
+
+- **Undersøger:** Viser, hvad der har ændret sig siden det forrige billede. Forskellen er forstærket seks gange.
+- **Kig efter:** Bevægelse, der stopper ved en unaturlig kant, eller et område, der står helt stille, mens resten bevæger sig.
+- **Kan snyde:** Komprimering får felter til at flimre, især lige efter et nøglebillede. Et rystende kamera får alt til at lyse.
+- **Beviser ikke:** Den viser ikke, hvorfor noget har ændret sig.
+
+## Lydbølge (video)
+
+- **Undersøger:** Viser, hvor kraftig lyden er gennem hele videoen.
+- **Kig efter:** Pludselig stilhed, spring i baggrundsstøjen eller lyd, der ikke passer med et tydeligt klip i billedet.
+- **Kan snyde:** Telefoner skruer selv op og ned for lyden. Mange videoer på sociale medier har fået lyden udskiftet eller fjernet noget af den.
+- **Beviser ikke:** Den viser ikke, om lyden er ægte, eller hvem der taler.
+
 ## Sol og vejr
 
 - **Undersøger:** Beregner solens retning, højde og skyggeretning for et sted og et tidspunkt og henter vejret fra DMI eller Open-Meteo.

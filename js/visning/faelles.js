@@ -42,7 +42,7 @@ export function tidsfelt(titel, v, standardzone) {
   } };
 }
 export async function eksportdialog(sag) {
-  const filer = await S.hentAlle('filer', sag.id), org = []; for (const f of filer) if (S.originaler.has(f.id) || sag.gemOriginaler) org.push(f);
+  const filer = await S.hentAlle('filer', sag.id), org = []; for (const f of filer) if (S.originaler.has(f.id) || S.gemmerOriginal(sag, f)) org.push(f);
   const bytes = org.reduce((a, f) => a + f.stoerrelse, 0), m = flueben('Medtag miniaturer og skærmbilleder', sag.gemMiniaturer !== false), o = flueben(`Medtag originalfiler (${F.stoerrelse(bytes * 4 / 3)})`, false, !org.length ? 'Ingen originalfiler er til rådighed.' : bytes > MAKS ? 'For store til at blive eksporteret fra browseren. Opbevar dem særskilt.' : null); o.i.disabled = !org.length || bytes > MAKS;
   if (!await dialog('Eksportér undersøgelsen', [h('p', null, 'Filen er ikke krypteret og indeholder alle sagens oplysninger, også kildens navn og dine noter.'), m.el, o.el], [{ tekst: 'Annullér', vaerdi: null }, { tekst: 'Gem JSON-fil', vaerdi: true, klasse: 'p' }])) return;
   try { const b = await eksporter(await S.hentSag(sag.id), { miniaturer: m.i.checked, originaler: o.i.checked }); gemFil(b, `${sag.sagsnummer || 'VER-midlertidig'}.json`); await S.journalfoer(sag, ['eksporteret', { originaler: o.i.checked }]); S.meld('data', sag.id); } catch (e) { besked('Eksporten mislykkedes: ' + e.message, { fejl: true }); }

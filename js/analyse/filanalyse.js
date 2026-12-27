@@ -2,6 +2,7 @@
 import * as S from '../data/sager.js';
 import { script } from '../kerne/dom.js';
 import { koerMetadata } from './metadataanalyse.js';
+import { tidskode } from './video.js';
 import { lavMiniature } from './miniature.js';
 export const ANALYSEVERSION = 2;
 export const igang = new Map(); // filens ID → { trin, andel, afbryd }
@@ -48,12 +49,15 @@ async function metadata(sag, post, fil) { try { await koerMetadata(sag, post, fi
 export function laesMetadata(sag, post) { const f = S.originaler.get(post.id); if (!f || igang.has(post.id)) return; if (post.c2pamaerke === undefined) return genstart(sag, post); igang.set(post.id, { trin: 'Læser metadata', andel: null, afbryd: null }); koe = koe.then(() => metadata(sag, post, f)).finally(() => { igang.delete(post.id); S.meld('data', sag.id); }); S.meld('data', sag.id); }
 const start = (sag, post, fil) => { igang.set(post.id, { trin: 'Venter', andel: null, afbryd: null }); koe = koe.then(() => analyser(sag, post, fil)); };
 
-export async function tilfoejFiler(sag, filer, materiale = 'ukendt') {
+// afledt bruges til enkeltbilleder fra en video: { fil, tid, nummer, omkodet }. Svarer med de nye filers ID.
+export const ventPaaKoe = () => koe;
+export async function tilfoejFiler(sag, filer, materiale = 'ukendt', { afledt } = {}) {
+  const ider = [];
   for (const fil of filer) {
     if (!fil.size) { S.meld('besked', { fejl: true, tekst: `${fil.name} er tom (0 byte) og kan ikke undersøges.` }); continue; }
-    const p = fil.name.lastIndexOf('.'), post = { id: S.nytId('fil'), sag: sag.id, navn: fil.name, endelse: p > 0 ? fil.name.slice(p + 1).toLowerCase() : '', browsermime: fil.type || '', stoerrelse: fil.size, filtid: fil.lastModified || null, materiale, tilfoejet: Date.now(), status: 'venter' };
-    S.originaler.set(post.id, fil); await S.skrivFil(sag, post, { poster: [['fil-indlaest', { fil: post.id }]] }); start(sag, post, fil);
-  } S.meld('data', sag.id);
+    const p = fil.name.lastIndexOf('.'), post = { id: S.nytId('fil'), sag: sag.id, navn: fil.name, endelse: p > 0 ? fil.name.slice(p + 1).toLowerCase() : '', browsermime: fil.type || '', stoerrelse: fil.size, filtid: fil.lastModified || null, materiale, tilfoejet: Date.now(), status: 'venter', ...(afledt ? { afledt } : {}) }; ider.push(post.id);
+    S.originaler.set(post.id, fil); await S.skrivFil(sag, post, { poster: [afledt ? ['videobillede', { fil: post.id, video: afledt.fil, tid: afledt.tid, omkodet: afledt.omkodet }] : ['fil-indlaest', { fil: post.id }]] }); start(sag, post, fil);
+  } S.meld('data', sag.id); return ider;
 }
 export const afbryd = id => { const t = igang.get(id); if (t?.afbryd) t.afbryd(); };
 export function genstart(sag, post) { const f = S.originaler.get(post.id); if (f && !igang.has(post.id)) { start(sag, post, f); S.meld('data', sag.id); } }
@@ -70,6 +74,7 @@ export async function genvaelg(sag, post, fil) {
 }
 export function tekniskeOplysninger(f, F) {
   const t = f.teknik || {}, r = [['Filnavn', f.navn], ['Faktisk format', f.format], ['Filendelse', f.endelse ? '.' + f.endelse : 'Ingen'], ['MIME-type efter indhold', f.mime || 'Ukendt'], ['MIME-type oplyst af browseren', f.browsermime || 'Ingen'], ['Størrelse', `${F.stoerrelse(f.stoerrelse)} (${F.tal(f.stoerrelse)} byte)`]];
+  if (f.afledt) r.push(['Hentet fra video ved', tidskode(f.afledt.tid) + (f.afledt.omkodet ? ', fra en omkodet kopi' : '')]);
   const kun = (n, v) => { if (v != null && v !== '' && v !== false) r.push([n, v]); };
   if (t.bredde) { r.push(['Dimensioner', `${F.tal(t.bredde)} × ${F.tal(t.hoejde)} pixels`]); r.push(['Billedforhold', F.forhold(t.bredde, t.hoejde)]); }
   if (f.metadata?.drejning >= 5 || [90, 270].includes(Math.abs(t.drejning)) || t.drejet) r.push(['Visning', 'Filen beder om at blive vist drejet 90 grader']);

@@ -92,6 +92,15 @@ video("scener.mp4", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac",
 video("scener.mov", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-f", "mov")
 video("scener.avi", "-c:v", "mpeg4", "-c:a", "mp3")
 
+# Et forløb på 3 sekunder, noget andet, og samme forløb igen. Lyden er stille fra 3 til 6 sekunder.
+subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=640x360:r=25:d=3",
+                "-f", "lavfi", "-i", "mandelbrot=s=640x360:r=25:end_scale=0.05,trim=duration=3", "-f", "lavfi", "-i", "sine=f=440:d=9",
+                "-filter_complex", "[0]split[a][b];[a][1][b]concat=n=3:v=1[v];[2]volume=0:enable='between(t,3,6)'[l]",
+                "-map", "[v]", "-map", "[l]", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-b:v", "500k", "-c:a", "aac", str(UD / "gentaget.mp4")], check=True)
+# Variabel billedfrekvens: 25 billeder i det første sekund, derefter hvert femte
+subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "testsrc=s=320x180:r=25:d=4", "-vf",
+                "select='lt(t,1)+not(mod(n,5))'", "-fps_mode", "vfr", "-c:v", "libx264", "-pix_fmt", "yuv420p", str(UD / "variabel.mp4")], check=True)
+
 # Billedforensik: et rigtigt foto med indgreb på kendte steder
 foto = Image.open(UD / "rigtig-iphone.jpeg").convert("RGB")
 foto = foto.resize((1600, round(foto.height * 1600 / foto.width)), Image.LANCZOS)

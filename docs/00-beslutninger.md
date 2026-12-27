@@ -139,9 +139,25 @@ Modulet viser "Ingen lokal detektor er tilgængelig". Metadata, C2PA, tjekliste 
 
 **B-46 Opdatering.** Service workeren spørger altid serveren, om en fil er ændret, så gamle og nye moduler ikke blandes efter en udgivelse.
 
+**B-47 Google og Bing får en fil.** Brugeren prøvede 27.12.2026: Indsæt virker hos TinEye og Yandex, men ikke hos Google og Bing. Appen henter derfor `billede.jpg` til de to, og brugeren vælger eller trækker filen ind.
+
+**B-48 Mediabunny til video.** Biblioteket (MPL-2.0) læser filen i bidder, giver hvert billedes egen tidskode og afkoder med browserens WebCodecs. Det er hurtigere og mere præcist end at spole i et `<video>`-element, og det kan flytte lydsporet uændret over i en ny fil. FFmpeg er reserve til formater, browseren ikke kan vise, og til lyd, der ikke kan afkodes.
+
+**B-49 Tidskoder.** De kommer fra hvert billedes præsentationstid i filen. Siden kontrollerer, at afspilleren viser det valgte billede. Afviger den, hedder knapperne "Cirka ét billede". Gemte billeder hentes altid direkte fra filen.
+
+**B-50 Afspilningskopi.** AVI og andre formater, browseren ikke kan vise, omkodes til en midlertidig MP4 på højst 1280 pixels i bredden. Billeder derfra er mærket som omkodede. Målt i udviklingsmiljøet: 20 sekunders HEVC i 1080p tog 22 sekunder.
+
+**B-51 Sceneskift.** Forskellen til det forrige billede måles på 64 × 36 pixels. Et skift skal overstige tærsklen (standard 12 %) og være mindst 2,5 gange større end gennemsnittet af de fem billeder på hver side. Målt: 60 sekunder i 1080p med 30 billeder i sekundet tog 17 sekunder.
+
+**B-52 Gentagelser.** Et forløb skal vare mindst ét sekund, have indeholdt noget andet imellem og ligne både på et 64-bit fingeraftryk og på et 16 × 9 gråtonebillede. Uden det sidste krav gav langsomme bevægelser falske fund i prøven.
+
+**B-53 Enkeltbilleder.** Et billede, der sendes videre, bliver en selvstændig PNG-fil i undersøgelsen med henvisning til video og tidskode. Det gemmes sammen med miniaturerne, fordi det ikke findes andre steder. Er lagring af miniaturer slået fra, findes det kun, til siden lukkes.
+
+**B-54 Loft.** Et kontaktark har højst 300 billeder, og antallet vises før start.
+
 ## 3. Kendte risici
 
-- Rigtig optaget video er langt større end testvideoen. FFmpeg med én tråd kan være for langsom. Grænser fastsættes i fase 5 ud fra målinger på rigtige filer.
+- Lange videoer er ikke prøvet. Gennemgangen kan afbrydes, men resultatet går tabt, når man forlader siden undervejs. FFmpeg er langsom og kan løbe tør for hukommelse ved store filer.
 - OCR er kun prøvet på tydelig, trykt tekst. Skilte i fotos vil give flere fejl.
 - MozJPEG skal give fingeraftrykket `48edeec5a4ff` i alle browsere. Det er bekræftet i Chromium på Linux og Chrome 154 på Mac.
 - Alle projekter på `roberthendel-dk.github.io` deler browserlager. Eget subdomæne anbefales før fortroligt materiale.

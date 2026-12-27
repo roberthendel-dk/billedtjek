@@ -8,6 +8,7 @@ import { sagsform, lagerfejl } from './visning/sagsform.js';
 import { overblik } from './visning/overblik.js';
 import { metadata } from './visning/metadata.js';
 import { billedanalyse } from './visning/billedanalyse.js';
+import { videoanalyse } from './visning/videoanalyse.js';
 import { billedsoegning } from './visning/billedsoegning.js';
 import { geolokation } from './visning/geolokation.js';
 import { journal } from './visning/journal.js';
@@ -15,8 +16,8 @@ import { arkiv } from './visning/arkiv.js';
 import { indstillinger } from './visning/indstillinger.js';
 import { bekraeft } from './kerne/dom.js';
 import { VERSION } from './konstanter.js';
-const MENU = [['overblik', 'Overblik'], ['ny', 'Ny undersøgelse'], ['mine', 'Mine undersøgelser'], null, ['metadata', 'Metadata'], ['billedanalyse', 'Billedanalyse'], ['billedsoegning', 'Omvendt billedsøgning'], ['geolokation', 'Geolokation'], ['journal', 'Verifikationsjournal'], null, ['indstillinger', 'Indstillinger']];
-const RUTER = { overblik: [overblik, 1], ny: [(d, a) => sagsform(null, a)], ret: [sagsform, 1], mine: [arkiv], journal: [journal, 1], metadata: [metadata, 1], billedanalyse: [billedanalyse, 1], billedsoegning: [billedsoegning, 1], geolokation: [geolokation, 1], indstillinger: [indstillinger] };
+const MENU = [['overblik', 'Overblik'], ['ny', 'Ny undersøgelse'], ['mine', 'Mine undersøgelser'], null, ['metadata', 'Metadata'], ['billedanalyse', 'Billedanalyse'], ['videoanalyse', 'Videoanalyse'], ['billedsoegning', 'Omvendt billedsøgning'], ['geolokation', 'Geolokation'], ['journal', 'Verifikationsjournal'], null, ['indstillinger', 'Indstillinger']];
+const RUTER = { overblik: [overblik, 1], ny: [(d, a) => sagsform(null, a)], ret: [sagsform, 1], mine: [arkiv], journal: [journal, 1], metadata: [metadata, 1], billedanalyse: [billedanalyse, 1], videoanalyse: [videoanalyse, 1], billedsoegning: [billedsoegning, 1], geolokation: [geolokation, 1], indstillinger: [indstillinger] };
 const AKTIV = 'verifikation-aktiv'; let aktivId = localStorage.getItem(AKTIV), rute, visning, data = null, tegning = 0, venter = false, sidsteVisning = null;
 const nav = h('nav', { id: 'nav', 'aria-label': 'Hovedmenu' }), hoved = h('main', { id: 'indhold', tabindex: '-1' }), sagsnavn = h('div', { class: 'sagn' }), tilstand = h('div', { class: 'til', role: 'status' }), gemt = h('span', { class: 'gemt', role: 'status' });
 const saetTema = t => t === 'system' || !t ? delete document.documentElement.dataset.tema : document.documentElement.dataset.tema = t;
@@ -32,7 +33,7 @@ async function hentData() {
   const [filer, personer, journal, analyser, udsnit, soegefund, steder] = await Promise.all(['filer', 'personer', 'journal', 'analyser', 'udsnit', 'soegefund', 'steder'].map(n => S.hentAlle(n, sag.id))); filer.sort((a, b) => a.tilfoejet - b.tilfoejet);
   const dubletter = {}, sager = new Map(); for (const f of filer) if (f.sha256) { const l = []; for (const id of new Set((await S.findDubletter(f.sha256, f.id)).map(x => x.sag))) if (id !== sag.id) { if (!sager.has(id)) sager.set(id, await S.hentSag(id)); if (sager.get(id)) l.push(sager.get(id)); } dubletter[f.id] = l; }
   const gl = data?.sag.id === sag.id ? data : null; if (!gl) { ryddMiniaturer(); nulstilTilladelser(); } if (!window.tzlookup && analyser.some(a => a.resultat.norm?.gps)) await script('vendor/tz-lookup/tz.js').catch(() => {});
-  data = { sag, filer, personer, journal, analyser, udsnit, soegefund, steder, soeg: gl?.soeg, geo: gl?.geo || {}, valgtFil: gl?.valgtFil, dubletter, aabne: gl?.aabne || new Set(), journalfilter: gl?.journalfilter, journalorden: gl?.journalorden }; saetFortrolig(sag.fortrolig);
+  data = { sag, filer, personer, journal, analyser, udsnit, soegefund, steder, soeg: gl?.soeg, geo: gl?.geo || {}, video: gl?.video || {}, startmetode: gl?.startmetode, valgtFil: gl?.valgtFil, dubletter, aabne: gl?.aabne || new Set(), journalfilter: gl?.journalfilter, journalorden: gl?.journalorden }; saetFortrolig(sag.fortrolig);
 }
 async function tegn(ny = false) {
   if (!ny && visning?.beskidt?.()) { venter = true; await hentData(); toppen(); return; } const n = ++tegning; venter = false;

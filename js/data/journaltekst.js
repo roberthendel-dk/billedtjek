@@ -1,13 +1,15 @@
 // Automatiske journalposter gemmes som skabelon og henvisning. Navne slås op her, så de kan udelades i en anonym rapport.
 import { antal } from '../kerne/format.js';
 import { TJENESTER, SOEGETJENESTER } from '../kerne/tjenester.js';
-import { METODER } from '../analyse/forklaringer.js';
+import { tidskode } from '../analyse/video.js';
+import { METODER, VIDEOMETODER } from '../analyse/forklaringer.js';
 export const FELTNAVNE = { titel: 'arbejdstitel', beskrivelse: 'beskrivelse', paastand: 'påstand', paastaaetTid: 'påstået tidspunkt', paastaaetSted: 'påstået sted', fotograf: 'påstået fotograf', kilde: 'kilde', kildetype: 'kildetype', modtaget: 'modtaget', modtagetVia: 'modtaget via', url: 'oprindelig URL', noter: 'egne noter', tags: 'tags', arbejdsstatus: 'status', gemOriginaler: 'lagring af originalfiler', gemMiniaturer: 'lagring af miniaturer' };
 const T = {
   'sag-oprettet': d => d.midlertidig ? 'Midlertidig undersøgelse oprettet' : 'Undersøgelse oprettet',
   'sag-aendret': d => 'Sagsoplysninger ændret: ' + d.felter.map(f => FELTNAVNE[f] || f).join(', '),
   'fortrolig-til': () => 'Markeret som fortrolig', 'fortrolig-fra': () => 'Fortrolig markering fjernet',
   'fil-indlaest': (d, f) => `Fil indlæst: ${f(d.fil)}`,
+  'videobillede': (d, f) => `Enkeltbillede hentet fra ${f(d.video)} ved ${tidskode(d.tid)}${d.omkodet ? ' (omkodet kopi)' : ''}: ${f(d.fil)}`, 'video-kopi': (d, f) => `Midlertidig afspilningskopi lavet af ${f(d.fil)} med FFmpeg. Originalen er ikke ændret`, 'lyd-eksporteret': (d, f) => `Lydspor hentet fra ${f(d.fil)} som ${String(d.format).toUpperCase()}${d.omkodet ? ', omkodet' : ', uden omkodning'}`,
   'fil-analyseret': (d, f) => `Filanalyse gennemført for ${f(d.fil)}. SHA-256 beregnet. Værktøjer: ${d.vaerktoejer.join(', ')}`,
   'fil-fejl': (d, f) => `Filanalyse mislykkedes for ${f(d.fil)}`,
   'fil-endelse': (d, f) => `${f(d.fil)} har endelsen .${d.endelse}, men indholdet er ${d.format}`,
@@ -21,7 +23,7 @@ const T = {
   'metadata-laest': (d, f) => d.antal ? `Metadata læst i ${f(d.fil)}` : `Metadata undersøgt i ${f(d.fil)}. Ingen af de prioriterede oplysninger findes`,
   'metadata-ai': (d, f) => `Metadata i ${f(d.fil)} indeholder oplysninger om AI (${d.felter.join(', ')}). Oplysningen er ikke signeret og kan være tilføjet eller ændret af enhver`,
   'c2pa': (d, f) => `Digital signatur undersøgt i ${f(d.fil)}: ${{ betroet: 'gyldig og betroet', gyldig: 'gyldig, ukendt tillidsstatus', ugyldig: 'ugyldig', ingen: 'ingen signatur fundet', ukendt: 'kunne ikke undersøges' }[d.tilstand] || 'ukendt'}`,
-  'analyse-brugt': (d, f) => `${METODER[d.metode]?.navn || 'Analyse'} brugt på ${f(d.fil)}`,
+  'analyse-brugt': (d, f) => `${(METODER[d.metode] || VIDEOMETODER[d.metode])?.navn || 'Analyse'} brugt på ${f(d.fil)}`,
   'ocr': (d, f) => `Tekst læst i ${f(d.fil)} med Tesseract.js 7.0.0`,
   'udsnit-gemt': (d, f) => `Markering gemt i ${f(d.fil)}`, 'udsnit-slettet': (d, f) => `Markering slettet i ${f(d.fil)}`,
   'ekstern-soegning': d => `Ekstern søgning efter ${{ tekst: 'læst tekst', adresse: 'billedadresse' }[d.art] || 'billede'} åbnet hos ${d.tjeneste}`,

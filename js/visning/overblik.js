@@ -3,6 +3,7 @@ import * as S from '../data/sager.js';
 import { MATERIALE, KATEGORIER, ARBEJDSSTATUS } from '../konstanter.js';
 import { igang, afbryd, genstart, genvaelg, tilfoejFiler, tekniskeOplysninger } from '../analyse/filanalyse.js';
 import { forhold } from '../analyse/filformat.js';
+import { tidskode } from '../analyse/video.js';
 import { posttekst } from '../data/journaltekst.js';
 import { erFortrolig, sikkerUrl } from '../kerne/netvaerk.js';
 import { bekraeft, besked } from '../kerne/dom.js';
@@ -16,20 +17,22 @@ function mangler(d, gaa) {
   const vis = x => () => { d.valgtFil = x.id; gaa('metadata'); }, afv = filer.map(x => [x, sammenholdFil(d, x).filter(y => y.udfald === 'afviger').map(y => y.titel.toLowerCase())]).filter(x => x[1].length); for (const [x, l] of afv.slice(0, 3)) f('Afklar uoverensstemmelse', `${x.navn}: ${l.join(', ')}.`, 'Se metadata', vis(x)); if (afv.length > 3) f('Flere uoverensstemmelser', F.antal(afv.length - 3, 'fil mere har', 'filer mere har') + ' afvigelser.', 'Se metadata', vis(afv[3][0]));
   for (const x of filer) if (x.c2pamaerke && !analyse(d, x, 'c2pa')) f('Undersøg den digitale signatur', `${x.navn} har Content Credentials, som ikke er kontrolleret.`, 'Undersøg', vis(x));
   const gammelt = foerPaastaaet(d); if (gammelt) f('Afklar et ældre fund', `Et fund er publiceret ${F.visDato(gammelt.publiceret)}, før det påståede tidspunkt.`, 'Se fund', () => gaa('billedsoegning')); if (filer.some(x => x.type === 'image') && !d.soegefund.length && !journal.some(p => p.skabelon === 'ekstern-soegning' && p.data.art !== 'tekst') && !erFortrolig()) f('Søg efter ældre udgaver', 'Billedet er endnu ikke søgt på nettet.', 'Søg', () => gaa('billedsoegning'));
+  for (const x of filer) if (x.type === 'video' && x.status === 'faerdig' && !journal.some(p => p.skabelon === 'analyse-brugt' && p.data.fil === x.id && ['sceneskift', 'kontaktark'].includes(p.data.metode))) f('Gennemgå videoen', `${x.navn} er ikke undersøgt for klip og gentagelser.`, 'Videoanalyse', () => { d.valgtFil = x.id; gaa('videoanalyse'); });
   if (!sag.paastand) f('Beskriv påstanden', 'Uden den er der intet at kontrollere materialet imod.', 'Udfyld', ret);
   if (!personer.some(p => p.rolle === 'kilde')) f('Notér, hvor materialet kommer fra', 'Kilden er ikke registreret.', 'Udfyld', ret);
-  if (filer.length && !filer.some(x => x.materiale === 'original')) f('Bed kilden om originalfilen', 'Ingen af filerne er registreret som original. Kopier mister ofte metadata.');
+  if (filer.length && !filer.some(x => x.materiale === 'original') && filer.some(x => !x.afledt)) f('Bed kilden om originalfilen', 'Ingen af filerne er registreret som original. Kopier mister ofte metadata.');
   if ((sag.paastaaetTid?.praecision || 'ukendt') === 'ukendt') f('Find ud af, hvornår det skulle være optaget', 'Tidspunktet er ukendt.', 'Udfyld', ret);
   if (!sag.paastaaetSted) f('Find ud af, hvor det skulle være optaget', 'Stedet er ukendt.', 'Udfyld', ret); else if (!paastaaetSted(d)) f('Sæt det påståede sted på kortet', 'Så kan det måles op mod GPS, sol og vejr.', 'Geolokation', () => gaa('geolokation'));
   if (journal.some(p => p.kategori === 'uafklaret')) f('Følg op på uafklarede spørgsmål', F.antal(journal.filter(p => p.kategori === 'uafklaret').length, 'spørgsmål er noteret', 'spørgsmål er noteret') + ' i journalen.', 'Journal', () => gaa('journal'));
   return r;
 }
 function filkort(d, f, gaa) {
-  const { sag } = d, k = igang.get(f.id), har = S.originaler.has(f.id) || sag.gemOriginaler, el = h('article', { class: 'fil' }), t = f.teknik || {}, gennemfoer = p => p.catch(e => besked(lagerfejl(e), { fejl: true }));
+  const { sag } = d, k = igang.get(f.id), har = S.originaler.has(f.id) || S.gemmerOriginal(sag, f), el = h('article', { class: 'fil' }), t = f.teknik || {}, gennemfoer = p => p.catch(e => besked(lagerfejl(e), { fejl: true }));
   const mat = valgliste(MATERIALE, f.materiale); mat.setAttribute('aria-label', 'Materialet ' + f.navn + ' er');
   mat.onchange = () => gennemfoer(S.skrivFil(sag, { ...f, materiale: mat.value }, { poster: [['materiale', { fil: f.id, til: MATERIALE[mat.value].toLowerCase() }]] }).then(() => S.meld('data', sag.id)));
   const linje = [f.format, t.bredde && `${F.tal(t.bredde)} × ${F.tal(t.hoejde)}`, t.varighed && F.varighed(t.varighed), F.stoerrelse(f.stoerrelse)].filter(Boolean).join(' · ');
   const noter = [], n = (tekst, adv) => noter.push(h('p', { class: adv ? 'adv' : 'dæmp' }, tekst));
+  if (f.afledt) n(`Billede fra ${d.filer.find(x => x.id === f.afledt.fil)?.navn || 'en fjernet video'} ved ${tidskode(f.afledt.tid)}${f.afledt.omkodet ? ', hentet fra en omkodet kopi' : ''}.`);
   if (k) noter.push(h('p', { class: 'dæmp', 'data-fremdrift': f.id }, k.trin));
   else if (f.status === 'fejl') n('Analysen mislykkedes: ' + f.fejl, true); else if (f.status !== 'faerdig') n(har ? 'Analysen blev ikke færdig.' : 'Analysen blev afbrudt, da siden blev lukket. Vælg filen igen for at køre den.', true);
   if (f.status === 'faerdig') {
@@ -48,6 +51,7 @@ function filkort(d, f, gaa) {
     if (!har) kn.append(knap('Vælg filen igen', async () => { const [x] = await vaelgFil('image/*,video/*,.' + f.endelse); if (x) gennemfoer(genvaelg(sag, f, x)); }));
     if (d.analyser.some(a => a.fil === f.id)) kn.append(knap('Se metadata', () => { d.valgtFil = f.id; gaa('metadata'); }));
     if (f.type === 'image' && f.status === 'faerdig' && !f.teknik?.beskadiget) kn.append(knap('Analysér billedet', () => { d.valgtFil = f.id; gaa('billedanalyse'); }), knap('Søg efter billedet', () => { d.soeg = { fil: f.id }; gaa('billedsoegning'); }));
+    if (f.type === 'video' && f.status === 'faerdig') kn.append(knap('Analysér videoen', () => { d.valgtFil = f.id; gaa('videoanalyse'); }));
     kn.append(knap('Fjern', async () => { if (await bekraeft('Fjern filen?', `${f.navn} fjernes fra undersøgelsen. Filen på din computer røres ikke. Journalen noterer, at en fil er fjernet.`, 'Fjern', true)) gennemfoer(S.fjernFil(sag, f).then(() => S.meld('data', sag.id))); }, 't'));
   }
   el.append(miniature(f, 'Miniature af ' + f.navn), h('div', { class: 'filind' }, h('div', { class: 'filh' }, h('div', null, h('h3', null, f.navn), h('p', { class: 'dæmp' }, linje)), mat), noter, teknik, kn)); return el;

@@ -4,6 +4,7 @@ import { METODER, HURTIGE } from '../analyse/forklaringer.js';
 import { genvaelg } from '../analyse/filanalyse.js';
 import { laesTekst, luk as lukOcr, OCRVAERKTOEJ, OMRAADER } from '../analyse/ocr.js';
 import { Motor, aabnbesked } from '../analyse/motor.js';
+import { tidskode } from '../analyse/video.js';
 import { Laerred } from './laerred.js';
 import { gemFund } from './metadata.js';
 import { besked, dialog, bekraeft, gemFil } from '../kerne/dom.js';
@@ -16,7 +17,7 @@ const NAVN = { kvalitet: 'Kvalitet', styrke: 'Forstærkning', lys: 'Lysstyrke', 
 export async function billedanalyse(d0, { gaaTil }) {
   let d = d0; const el = h('div'), filer = d.filer.filter(f => f.type === 'image' && f.status === 'faerdig'); if (!filer.length) { el.append(h('section', { class: 'k tom' }, h('p', null, d.filer.length ? 'Der er ingen billeder i undersøgelsen, som er klar til analyse.' : 'Der er endnu ingen filer i undersøgelsen.'), knap('Gå til Overblik', () => gaaTil('overblik'), 'p'))); return { titel: 'Billedanalyse', el }; }
   let f = filer.find(x => x.id === d.valgtFil) || filer[0]; d.valgtFil = f.id; const vaelger = valgliste(Object.fromEntries(filer.map(x => [x.id, x.navn])), f.id); vaelger.setAttribute('aria-label', 'Fil'); vaelger.onchange = () => { d.valgtFil = vaelger.value; gaaTil('billedanalyse'); };
-  const top = h('div', { class: 'bafil' }, vaelger), fil = await S.hentOriginal(f); el.append(top);
+  const top = h('div', { class: 'bafil' }, vaelger, f.afledt && h('p', { class: f.afledt.omkodet ? 'adv' : 'dæmp', style: 'margin:8px 0 0' }, `Billede fra ${d.filer.find(x => x.id === f.afledt.fil)?.navn || 'en fjernet video'} ved ${tidskode(f.afledt.tid)}.${f.afledt.omkodet ? ' Hentet fra en omkodet kopi, så komprimering og støj siger intet om originalen.' : ' Komprimeringen stammer fra videoen, ikke fra et foto.'}`)), fil = await S.hentOriginal(f); el.append(top);
   if (!fil) { el.append(h('section', { class: 'k' }, h('p', null, 'Originalfilen er ikke åben. Vælg den igen for at analysere billedet. Det bliver kontrolleret, at det er den samme fil.'), h('div', { class: 'kn' }, knap('Vælg filen igen', async () => { const [x] = await vaelgFil('image/*,.' + f.endelse); if (x && await genvaelg(d.sag, f, x)) gaaTil('billedanalyse'); }, 'p')))); return { titel: 'Billedanalyse', el }; }
   const motor = new Motor(), stand = {}; let metode = 'original', info, valgt = null, res = null, andet = null, tur = 0, optaget = false, ocr = { sprog: 'begge' }, ventetid, lukket = false, aabnet;
   const mine = () => d.udsnit.filter(u => u.fil === f.id).sort((a, b) => a.tid - b.tid), afsnit = h('aside', { class: 'k ap' }), liste = h('section', { class: 'k' }), status = h('p', { class: 'dæmp', role: 'status' }), knapper = {}, fodtekst = h('span', { class: 'dæmp h' });
@@ -104,6 +105,6 @@ export async function billedanalyse(d0, { gaaTil }) {
   L.bjaelke.append(knap('Nulstil visning', () => { for (const k in stand) delete stand[k]; L.del = .5; L.deler.value = 50; valgt = null; ocr = { sprog: 'begge' }; vaelg('original'); L.tilpas(); }, 'h')); L.el.append(h('div', { class: 'vbar' }, markknap, knap('Hent billede', () => hent(null, 'helt'), null, { title: 'Henter den viste udgave som PNG' }), fodtekst));
   el.append(h('div', { class: 'ana' }, menu, h('section', { class: 'scene' }, L.el), afsnit), liste); afsnit.append(h('p', { class: 'dæmp' }, 'Åbner billedet'));
   async function aabn(foerste = true) { const r = await motor.kald('aabn', await aabnbesked(f, fil)); if (lukket) { r.bitmap.close(); return; } info = r; if (foerste) L.billede(r.bitmap); else r.bitmap.close(); fodtekst.textContent = `${F.tal(r.bredde)} × ${F.tal(r.hoejde)} pixels · ${r.skala < 1 ? `nedskaleret til ${F.tal(r.skala * 100)} %` : 'fuld størrelse'}${f.teknik?.icc?.navn && !/srgb/i.test(f.teknik.icc.navn) ? ' · vist uden farveprofil' : ''}`; if (foerste) { figurer(); panel(); } }
-  aabnet = aabn(); aabnet.catch(e => { afsnit.replaceChildren(h('h2', null, 'Billedet kan ikke åbnes'), h('p', null, e.message)); }); visListe(); if (info) panel();
+  aabnet = aabn(); aabnet.catch(e => { afsnit.replaceChildren(h('h2', null, 'Billedet kan ikke åbnes'), h('p', null, e.message)); }); visListe(); if (info) panel(); if (d.startmetode) { const m = d.startmetode; d.startmetode = null; vaelg(m); }
   return { titel: 'Billedanalyse', el, opdater(ny) { if (ny.sag.id !== d.sag.id || !ny.filer.some(x => x.id === f.id)) return false; d = ny; figurer(); visListe(); return true; }, luk() { lukket = true; clearTimeout(ventetid); motor.luk(); L.luk(); lukOcr().catch(() => {}); } };
 }

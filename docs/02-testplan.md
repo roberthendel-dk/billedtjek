@@ -100,15 +100,37 @@ Alle 88 automatiske prøver bestod i Chromium 159. De fire tjenester er efterlig
 | Stedssøgning mod den rigtige Nominatim | Ikke bestået i cloudbrowseren. Tjenesten afviste den, også uden om appen (fejl 629). Skal prøves fra en almindelig browser |
 | Open-Meteo gennem appen | Ikke gennemført mod den rigtige tjeneste. Prøvesiden er bestået |
 | Tab mellem dato, klokkeslæt og tidszone | Bestået, efter at en fejl fundet på den udgivne side blev rettet |
-| Indsættelse af billede hos Google, Bing, TinEye og Yandex | Ikke gennemført, kræver manuel prøve |
+| Indsættelse af billede hos TinEye og Yandex | Bestået af brugeren 27.12.2026 |
+| Indsættelse af billede hos Google og Bing | Ikke bestået. Ændret til en fil i fase 5, se B-47 |
 | Open-Meteo med betalt nøgle | Ikke gennemført, kun adressen er kontrolleret |
+
+## Udført i fase 5
+
+Alle 99 automatiske prøver bestod i Chromium 159.
+
+| Prøve | Resultat |
+|---|---|
+| Trin på ét billede, tidskoder og kontrol af det viste billede | Bestået for MP4 og WebM |
+| Variabel billedfrekvens: næste billede efter 1,0 er 1,2 sekunder | Bestået |
+| Sceneskift ved 2,0 og 4,0 sekunder | Bestået |
+| Forløb på 3 sekunder, der går igen efter 6 sekunder | Bestået |
+| Kontaktark, eget interval, loft og hentning som billede | Bestået |
+| Enkeltbillede svarer til FFmpegs billede nr. 52 og ikke til naboerne | Bestået |
+| Lydspor hentet uden omkodning: samme kontrolsum som i videoen | Bestået for AAC |
+| AVI via afspilningskopi, sceneskift og lydbølge | Bestået |
+| Markeringer, fund med tidskode, eksport, import og sletning | Bestået |
+| 60 sekunder i 1080p, 111 MB: sceneskift på 17 sekunder | Bestået, engangsprøve |
+| Rigtige videoer fra telefoner og sociale medier | Ikke gennemført, testfiler mangler |
+| Videoer over ti minutter eller 1 GB | Ikke gennemført |
+| Safari og Firefox | Ikke gennemført |
+| Ny aflevering af fil hos Google og Bing | Ikke gennemført hos tjenesterne |
 
 ## Manuel prøve
 
 1. Slå GitHub Pages til: Settings → Pages → Deploy from a branch → `main` og `/ (root)`.
 2. Åbn `https://roberthendel-dk.github.io/billedtjek/proever/` i Safari, Firefox og Chrome.
 3. Tryk **Kør alle lokale prøver**, vent, og tryk **Kopiér resultat**.
-4. Åbn `test.html` samme sted. Den skal ende med "Alle 40 test er bestået".
+4. Åbn `test.html` samme sted. Den skal ende med "Alle test er bestået".
 5. Tryk **Prøv Open-Meteo og DMI**, og notér resultatet.
 
 ## Kommende faser
