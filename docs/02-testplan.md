@@ -95,6 +95,11 @@ Alle 88 automatiske prøver bestod i Chromium 159. De fire tjenester er efterlig
 | Kort, stedssøgning, positioner og kendetegn | Bestået |
 | Eksport uden nøgle og tilladelser, import og sletning | Bestået |
 | Fortrolig tilstand spærrer alt nyt, men solen beregnes | Bestået |
+| Rigtige kortfliser på den udgivne side | Bestået 27.12.2026 i en cloudbrowser |
+| Rigtige DMI-målinger gennem appen på den udgivne side | Bestået 27.12.2026: Næstved 21.06.2024 kl. 13.15, station Brandelev, 6,8 km væk |
+| Stedssøgning mod den rigtige Nominatim | Ikke bestået i cloudbrowseren. Tjenesten afviste den, også uden om appen (fejl 629). Skal prøves fra en almindelig browser |
+| Open-Meteo gennem appen | Ikke gennemført mod den rigtige tjeneste. Prøvesiden er bestået |
+| Tab mellem dato, klokkeslæt og tidszone | Bestået, efter at en fejl fundet på den udgivne side blev rettet |
 | Indsættelse af billede hos Google, Bing, TinEye og Yandex | Ikke gennemført, kræver manuel prøve |
 | Open-Meteo med betalt nøgle | Ikke gennemført, kun adressen er kontrolleret |
 

@@ -1,4 +1,4 @@
-export const VERSION = '0.4.1';
+export const VERSION = '0.4.2';
 export const KILDETYPER = ['Læser eller borger', 'Øjenvidne', 'Myndighed', 'Virksomhed eller organisation', 'Nyhedsbureau', 'Andet medie', 'Fotograf eller freelancer', 'Socialt medie', 'Anonym', 'Ukendt', 'Andet'];
 export const MODTAGET_VIA = ['E-mail', 'Beskedtjeneste', 'Socialt medie', 'Tipformular', 'USB eller fysisk medie', 'Hentet fra hjemmeside', 'Andet'];
 export const MATERIALE = { original: 'Originalfil', kopi: 'Kopi', skaermbillede: 'Skærmbillede', ukendt: 'Ukendt' };
