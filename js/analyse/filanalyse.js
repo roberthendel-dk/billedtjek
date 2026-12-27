@@ -2,6 +2,7 @@
 import * as S from '../data/sager.js';
 import { script } from '../kerne/dom.js';
 import { koerMetadata } from './metadataanalyse.js';
+import { koerAuto } from './automatik.js';
 import { tidskode } from './video.js';
 import { lavMiniature } from './miniature.js';
 export const ANALYSEVERSION = 2;
@@ -41,7 +42,7 @@ async function analyser(sag, post, fil) {
     if (!(await S.hentSag(sag.id))) return;
     if (!resultat) try { await S.skrivFil(sag, { ...post, status: e.afbrudt ? 'afbrudt' : 'fejl', fejl: e.afbrudt ? null : e.message }, { poster: e.afbrudt ? [] : [['fil-fejl', { fil: post.id }]] }); } catch { /* vist i toppen */ }
     if (!e.afbrudt) S.meld('besked', { fejl: true, tekst: `${fil.name}: ${e.message}` });
-  } finally { igang.delete(post.id); S.meld('data', sag.id); }
+  } finally { igang.delete(post.id); S.meld('data', sag.id); if (resultat) koerAuto(sag, post.id); }
 }
 // Metadata er et selvstændigt trin. Går det galt, er filanalysen stadig gyldig, og fejlen vises.
 async function metadata(sag, post, fil) { try { await koerMetadata(sag, post, fil); } catch (e) { S.meld('besked', { fejl: true, tekst: `Metadata i ${post.navn} kunne ikke læses: ${e.message}` }); } }
@@ -69,7 +70,7 @@ export async function genvaelg(sag, post, fil) {
     if (!post.sha256) { if (fil.name !== post.navn || fil.size !== post.stoerrelse) { S.meld('besked', { fejl: true, tekst: 'Analysen blev aldrig færdig, så fingeraftrykket kendes ikke. Vælg en fil med samme navn og størrelse, eller fjern filen og tilføj den igen.' }); return false; } S.originaler.set(post.id, fil); igang.delete(post.id); genstart(sag, post); return true; }
     const r = fil.size === post.stoerrelse ? await worker(fil, post.id) : null;
     if (r?.sha256 !== post.sha256) { await S.journalfoer(sag, ['original-afvist', { fil: post.id }]); S.meld('besked', { fejl: true, tekst: `Det er ikke den samme fil. SHA-256 passer ikke med ${post.navn}, så filen er ikke brugt.` }); return false; }
-    S.originaler.set(post.id, fil); await S.skrivFil(sag, post, { original: fil, poster: [['original-genvalgt', { fil: post.id }]] }); S.meld('besked', 'Originalfilen er fundet igen. SHA-256 passer.'); return true;
+    S.originaler.set(post.id, fil); await S.skrivFil(sag, post, { original: fil, poster: [['original-genvalgt', { fil: post.id }]] }); S.meld('besked', 'Originalfilen er fundet igen. SHA-256 passer.'); koerAuto(sag, post.id); return true;
   } catch (e) { if (!e.afbrudt) S.meld('besked', { fejl: true, tekst: e.message }); return false; } finally { if (igang.get(post.id)?.trin !== 'Venter') igang.delete(post.id); S.meld('data', sag.id); }
 }
 export function tekniskeOplysninger(f, F) {

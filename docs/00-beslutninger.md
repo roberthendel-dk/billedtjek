@@ -193,6 +193,14 @@ Modulet viser "Ingen lokal detektor er tilgængelig". Metadata, C2PA, tjekliste 
 
 **B-73 Advarsler spærrer ikke.** Vælges en konklusion uden noteret grundlag, for eksempel dokumenteret AI uden dokumentation, siger dialogen til. Brugeren kan have viden, som appen ikke kender, og bestemmer selv.
 
+**B-74 Appen klarer det meste selv.** Brugeren præciserede 27.12.2026, at værktøjet skal klare det meste af arbejdet. Når en fil er lagt ind, kører `js/analyse/automatik.js` alt det, der kan køre på computeren: digital signatur, kopierede områder, lokal komprimering (JPEG op til 15 megapixel), lysmåling og tekst, og for video op til ti minutter klip, gentagelser, stilstand og tekst i op til fire billeder. Der hentes ca. 18 MB fra appens egen adresse første gang. Der kontaktes aldrig en ekstern tjeneste, heller ikke uden for fortrolig tilstand. Gennemgangen kan stoppes og slås fra under Indstillinger. Et stoppet forløb gemmer ikke et halvt resultat. Læst tekst med lav sikkerhed kasseres.
+
+**B-75 Spørgsmål til det, kun et menneske kan se.** Overblikket stiller korte spørgsmål med faste svar, for eksempel om skygger passer med solens beregnede placering. Svaret gemmes som en almindelig journalpost, et kendetegn eller en vurdering med feltet `kontrol`, så det kan ses, rettes og slettes som alt andet. Ændres påstået tid eller sted, stilles spørgsmålet igen. Maskinelle fund bliver aldrig til et svar af sig selv.
+
+**B-76 Brugerens svar tæller med i udkastet.** Et svar, der støtter stedet, tiden eller hændelsen, kan give "Delvist verificeret", og et svar, der taler imod, giver "Kan ikke verificeres". Svarene kan ikke alene give "Verificeret". Når udkastet godkendes, kan de sider af sagen, der er grundlag for, sættes samtidig. Sider uden grundlag røres ikke, så et senere hårdt fund ikke bliver overtrumfet.
+
+**B-77 Ét samlet opslag.** Sted og vejr slås op med ét samtykke, der viser begge modtagere og det, der sendes. Brugeren bekræfter det fundne sted, som gemmes som det påståede sted.
+
 ## 3. Kendte risici
 
 - Den anonyme rapport viser tidspunkter for arbejdet i journalen. De kan i sjældne tilfælde pege på, hvornår materialet blev modtaget. Journalen kan fravælges.

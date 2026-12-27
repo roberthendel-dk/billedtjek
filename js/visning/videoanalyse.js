@@ -3,6 +3,7 @@ import * as S from '../data/sager.js';
 import { genvaelg, tilfoejFiler, ventPaaKoe, tekniskeOplysninger } from '../analyse/filanalyse.js';
 import { Videomotor, opgave, ffmpeg, afspilningskopi } from '../analyse/videomotor.js';
 import { indeks, midt, frekvens, findSkift, findStille, findGentagelser, udtrktider, tidskode, laesTidskode } from '../analyse/video.js';
+import { videoskift } from '../analyse/automatik.js';
 import { VIDEOMETODER } from '../analyse/forklaringer.js';
 import { laerredStoejer, STOEJ } from '../analyse/pixels.js';
 import { analyse, gemFund } from './metadata.js';
@@ -18,7 +19,7 @@ export async function videoanalyse(d0, { gaaTil }) {
   if (!filer.length) { el.append(h('section', { class: 'k tom' }, h('p', null, d.filer.length ? 'Der er ingen videoer i undersøgelsen, som er klar til analyse.' : 'Der er endnu ingen filer i undersøgelsen.'), knap('Gå til Overblik', () => gaaTil('overblik'), 'p'))); return { titel, el }; }
   const f = filer.find(x => x.id === d.valgtFil) || filer[0]; d.valgtFil = f.id;
   const original = await S.hentOriginal(f); if (!original) { el.append(h('section', { class: 'k' }, h('p', null, 'Originalfilen er ikke åben. Vælg den igen for at analysere videoen. Det bliver kontrolleret, at det er den samme fil.'), h('div', { class: 'kn' }, knap('Vælg filen igen', async () => { const [x] = await vaelgFil('video/*,.' + f.endelse); if (x && await genvaelg(d.sag, f, x)) gaaTil('videoanalyse'); }, 'p')))); return { titel, el }; }
-  const st = d.video[f.id] ||= { taerskel: 12, trin: '1', eget: '3', tid: 0 }, urler = new Set(), opg = {}, url = b => { const u = URL.createObjectURL(b); urler.add(u); return u; }, kilde = () => st.kopi || original;
+  const st = d.video[f.id] ||= { taerskel: 12, trin: '1', eget: '3', tid: 0, skift: videoskift.get(f.id) }, urler = new Set(), opg = {}, url = b => { const u = URL.createObjectURL(b); urler.add(u); return u; }, kilde = () => st.kopi || original;
   const stoejer = await laerredStoejer(); if (stoejer) el.append(h('p', { class: 'adv' }, STOEJ)); let motor, info = null, akt = 0, optaget = false, forskel = false, forskeltur = 0, cirka = false, kanAfspille = true, videourl;
   const fejl = e => { if (!e.afbrudt && !lukket) besked(lagerfejl(e), { fejl: true }); }, log = m => { if (!d.journal.some(p => p.skabelon === 'analyse-brugt' && p.data.fil === f.id && p.data.metode === m)) S.journalfoer(d.sag, ['analyse-brugt', { fil: f.id, metode: m, ...(stoejer ? { stoej: true } : {}) }]).then(() => S.meld('data', d.sag.id)).catch(fejl); };
 

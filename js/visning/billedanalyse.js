@@ -8,6 +8,7 @@ import { tidskode } from '../analyse/video.js';
 import { Laerred } from './laerred.js';
 import { STOEJ } from '../analyse/pixels.js';
 import { gemFund } from './metadata.js';
+import { resultat } from '../analyse/automatik.js';
 import { besked, dialog, bekraeft, gemFil } from '../kerne/dom.js';
 import { lagerfejl } from './sagsform.js';
 import { erFortrolig } from '../kerne/netvaerk.js';
@@ -109,6 +110,6 @@ export async function billedanalyse(d0, { gaaTil }) {
   L.bjaelke.append(knap('Nulstil visning', () => { for (const k in stand) delete stand[k]; L.del = .5; L.deler.value = 50; valgt = null; ocr = { sprog: 'begge' }; vaelg('original'); L.tilpas(); }, 'h')); L.el.append(h('div', { class: 'vbar' }, markknap, knap('Hent billede', () => hent(null, 'helt'), null, { title: 'Henter den viste udgave som PNG' }), fodtekst));
   el.append(h('div', { class: 'ana' }, menu, h('section', { class: 'scene' }, L.el), afsnit), liste); afsnit.append(h('p', { class: 'dæmp' }, 'Åbner billedet'));
   async function aabn(foerste = true) { const r = await motor.kald('aabn', await aabnbesked(f, fil)); if (lukket) { r.bitmap.close(); return; } info = r; stoejtekst.hidden = !stoej(); if (foerste) L.billede(r.bitmap); else r.bitmap.close(); fodtekst.textContent = `${F.tal(r.bredde)} × ${F.tal(r.hoejde)} pixels · ${r.skala < 1 ? `nedskaleret til ${F.tal(r.skala * 100)} %` : 'fuld størrelse'}${f.teknik?.icc?.navn && !/srgb/i.test(f.teknik.icc.navn) ? ' · vist uden farveprofil' : ''}`; if (foerste) { figurer(); panel(); } }
-  aabnet = aabn(); aabnet.catch(e => { afsnit.replaceChildren(h('h2', null, 'Billedet kan ikke åbnes'), h('p', null, e.message)); }); visListe(); if (info) panel(); if (d.startmetode) { const m = d.startmetode; d.startmetode = null; vaelg(m); }
-  el.prepend(stoejtekst); return { titel: 'Billedanalyse', el, opdater(ny) { if (ny.sag.id !== d.sag.id || !ny.filer.some(x => x.id === f.id)) return false; d = ny; figurer(); visListe(); return true; }, luk() { lukket = true; clearTimeout(ventetid); motor.luk(); L.luk(); lukOcr().catch(() => {}); } };
+  aabnet = aabn(); aabnet.catch(e => { afsnit.replaceChildren(h('h2', null, 'Billedet kan ikke åbnes'), h('p', null, e.message)); }); visListe(); if (info) panel(); if (d.startmetode) { const m = d.startmetode; d.startmetode = null; vaelg(m); if (m === 'kopi') koer(m); }
+  el.prepend(stoejtekst); const ar = resultat(d, f); if (ar) el.prepend(h('p', { class: 'dæmp' }, [ar.kopi && (ar.kopi.antal ? `Appen fandt ${F.antal(ar.kopi.antal, 'par', 'par')} områder, der ligner hinanden${ar.kopi.moenster ? '. Der er så mange, at det tyder på et naturligt mønster' : ''}.` : 'Appen fandt ingen kopierede områder.'), ar.komprimering && (ar.komprimering.antal ? `${F.antal(ar.komprimering.antal, 'område skiller', 'områder skiller')} sig ud i komprimering.` : 'Ingen områder skiller sig ud i komprimering.'), ar.tekst && `Læst tekst: “${ar.tekst.replace(/\n/g, ' · ').slice(0, 160)}”.`].filter(Boolean).join(' '), ' ', ar.kopi?.antal > 0 && knap('Vis områderne', () => { vaelg('kopi'); koer('kopi'); }, 'link'))); return { titel: 'Billedanalyse', el, opdater(ny) { if (ny.sag.id !== d.sag.id || !ny.filer.some(x => x.id === f.id)) return false; d = ny; figurer(); visListe(); return true; }, luk() { lukket = true; clearTimeout(ventetid); motor.luk(); L.luk(); lukOcr().catch(() => {}); } };
 }

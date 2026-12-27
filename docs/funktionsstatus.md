@@ -2,7 +2,7 @@
 
 Samme oversigt findes i appen under Indstillinger. Ret den i `js/funktionsstatus.js`, og kør `node test/lav-funktionsstatus.mjs`.
 
-- **Fuldt implementeret:** 28
+- **Fuldt implementeret:** 29
 - **Delvist implementeret:** 6
 - **Afhængig af eksterne tjenester:** 7
 - **Kræver en fremtidig backend:** 3
@@ -124,6 +124,7 @@ Samme oversigt findes i appen under Indstillinger. Ret den i `js/funktionsstatus
 | Funktion | Status | Bemærkning |
 |---|---|---|
 | Fire dimensioner, syv statusser, otte konklusioner og historik | Fuldt implementeret | Ingen samlet karakter. |
+| Automatisk gennemgang af nye filer | Fuldt implementeret | Video over ti minutter gennemgås efter et klik. Omvendt billedsøgning kan ikke ske automatisk, fordi tjenesterne ikke tillader det uden betalt adgang. |
 | Udkast til konklusion, fund for og imod, næste skridt og spørgsmål til kilden | Fuldt implementeret | Faste regler. Brugeren godkender selv. |
 
 ## §17 Rapport

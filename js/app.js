@@ -6,6 +6,8 @@ import { igang, tilfoejFiler } from './analyse/filanalyse.js';
 import { ryddMiniaturer, miniature } from './visning/faelles.js';
 import { sagsform, lagerfejl } from './visning/sagsform.js';
 import { start } from './visning/start.js';
+import { autotrin } from './visning/overblik.js';
+import { laesKoordinater } from './analyse/sammenhold.js';
 import { SPOERGSMAAL, TITLER, STAND, svar, aendretrute } from './visning/spoergsmaal.js';
 import { overblik } from './visning/overblik.js';
 import { metadata } from './visning/metadata.js';
@@ -39,7 +41,7 @@ async function hentData() {
   const sag = aktivId && await S.hentSag(aktivId); if (!sag) { if (aktivId) { aktivId = null; localStorage.removeItem(AKTIV); } data = null; saetFortrolig(false); return; }
   const [filer, personer, journal, analyser, udsnit, soegefund, steder, tjekliste, vurderinger] = await Promise.all(['filer', 'personer', 'journal', 'analyser', 'udsnit', 'soegefund', 'steder', 'tjekliste', 'vurderinger'].map(n => S.hentAlle(n, sag.id))); filer.sort((a, b) => a.tilfoejet - b.tilfoejet);
   const dubletter = {}, sager = new Map(); for (const f of filer) if (f.sha256) { const l = []; for (const id of new Set((await S.findDubletter(f.sha256, f.id)).map(x => x.sag))) if (id !== sag.id) { if (!sager.has(id)) sager.set(id, await S.hentSag(id)); if (sager.get(id)) l.push(sager.get(id)); } dubletter[f.id] = l; }
-  const gl = data?.sag.id === sag.id ? data : null; if (!gl) { ryddMiniaturer(); nulstilTilladelser(); } if (!window.tzlookup && analyser.some(a => a.resultat.norm?.gps)) await script('vendor/tz-lookup/tz.js').catch(() => {});
+  const gl = data?.sag.id === sag.id ? data : null; if (!gl) { ryddMiniaturer(); nulstilTilladelser(); } if (!window.tzlookup && (analyser.some(a => a.resultat.norm?.gps) || steder.some(x => x.art === 'paastaaet') || laesKoordinater(sag.paastaaetSted))) await script('vendor/tz-lookup/tz.js').catch(() => {});
   data = { sag, filer, personer, journal, analyser, udsnit, soegefund, steder, tjekliste, vurderinger, ai: gl?.ai || {}, rapport: gl?.rapport, soeg: gl?.soeg, geo: gl?.geo || {}, video: gl?.video || {}, startmetode: gl?.startmetode, valgtFil: gl?.valgtFil, dubletter, aabne: gl?.aabne || new Set(), journalfilter: gl?.journalfilter, journalorden: gl?.journalorden }; saetFortrolig(sag.fortrolig);
 }
 // Én fælles filvælger øverst. Valget følger med fra side til side.
@@ -55,7 +57,8 @@ function videre() {
   return h('div', { class: 'videre' }, knap('Til overblikket', () => gaaTil('overblik')), knap(n ? 'Næste: ' + n[2] : 'Næste: Vurdering', () => gaaTil(n ? n[3](data) : 'vurdering')));
 }
 async function tegn(ny = false) {
-  if (!ny && visning?.beskidt?.()) { venter = true; await hentData(); toppen(); return; } const n = ++tegning; venter = false;
+  // Heller ikke et felt, brugeren netop har klikket i, må forsvinde under fingrene, når analysen bliver færdig.
+  if (!ny && (visning?.beskidt?.() || (rute === 'overblik' && document.activeElement?.closest?.('.kildef input, .kildef textarea')))) { venter = true; await hentData(); toppen(); return; } const n = ++tegning; venter = false;
   try {
     // Sider med eget arbejdsområde opdateres på stedet, så zoom og resultater ikke går tabt.
     if (!ny && visning?.opdater && visning.rute === rute) { await hentData(); if (n !== tegning) return; toppen(); if (data && visning.opdater(data)) return; }
@@ -79,7 +82,7 @@ const paa = (n, f) => S.hændelser.addEventListener(n, e => f(e.detail));
 paa('data', id => { if (!id || id === aktivId || ['mine', 'indstillinger'].includes(rute)) tegn(); }); paa('andenfane', () => { if (rute !== 'ny') tegn(); });
 paa('besked', b => typeof b === 'string' ? besked(b) : besked(b.tekst, b)); paa('tilstand', toppen);
 paa('gem', g => { gemt.className = 'gemt' + (g.status === 'fejl' ? ' fejl' : ''); gemt.textContent = { gemmer: 'Gemmer', gemt: 'Gemt kl. ' + klokken(g.tid || 0), midlertidig: 'Gemmes ikke', fejl: 'Ikke gemt' }[g.status]; if (g.status === 'fejl' && g.fejl?.name === 'QuotaExceededError') besked(lagerfejl(g.fejl), { fejl: true }); });
-paa('fremdrift', id => { const e = document.querySelector(`[data-fremdrift="${id}"]`), k = igang.get(id); if (e && k) { e.textContent = k.trin + (k.andel != null ? ` (${Math.round(k.andel * 100)} %)` : ''); const b = e.parentElement.querySelector('.kn button'); if (b) b.disabled = !k.afbryd; } });
+hoved.addEventListener('focusout', () => setTimeout(() => { if (venter && rute === 'overblik' && !visning?.beskidt?.() && !document.activeElement?.closest?.('.kildef')) tegn(); }, 200)); paa('auto', id => { const e = document.querySelector('[data-auto]'); if (e && id === aktivId && data) e.textContent = autotrin(data.filer); }); paa('fremdrift', id => { const e = document.querySelector(`[data-fremdrift="${id}"]`), k = igang.get(id); if (e && k) { e.textContent = k.trin + (k.andel != null ? ` (${Math.round(k.andel * 100)} %)` : ''); const b = e.parentElement.querySelector('.kn button'); if (b) b.disabled = !k.afbryd; } });
 addEventListener('beforeunload', e => { if (!window.__ryddet && (S.antalMidlertidige() || igang.size || visning?.beskidt?.())) e.preventDefault(); });
 // En fil, der slippes ved siden af feltet, må ikke åbne sig i browseren og forlade appen.
 addEventListener('dragover', e => e.preventDefault());
