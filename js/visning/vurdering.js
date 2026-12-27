@@ -3,6 +3,7 @@ import * as S from '../data/sager.js';
 import { KATEGORIER } from '../konstanter.js';
 import { DIMENSIONER, STATUSSER, KONKLUSIONER, BETYDNING, statusserFor, aktuel, konklusion, modstrid, forslag, aabneForslag } from '../analyse/vurdering.js';
 import { udkast, egneFund, vaegt, mangler, kildespoergsmaal, advarsler, formulering, overskrift } from '../analyse/konklusionshjaelp.js';
+import { resultat } from '../analyse/automatik.js';
 import { optael } from '../analyse/tjekliste.js';
 import { erFortrolig } from '../kerne/netvaerk.js';
 import { posttekst } from '../data/journaltekst.js';
@@ -17,11 +18,11 @@ export function samlSag(d) {
   const filer = d.filer.filter(f => ['image', 'video'].includes(f.type)), afvist = new Set(d.vurderinger.filter(v => v.art === 'afvist').flatMap(v => v.forslag || [])), brugt = new Set(d.journal.filter(p => p.skabelon === 'analyse-brugt' && !p.data.auto).map(p => p.data.fil)), poster = d.journal.filter(p => p.kategori && !p.auto);
   return { sag: d.sag, fortrolig: erFortrolig(), video: filer.length > 0 && filer.every(f => f.type === 'video'), fotograf: d.personer.find(p => p.rolle === 'fotograf')?.navn, forslag: forslagTil(d).filter(x => !afvist.has(x.noegle)), status: Object.fromEntries(Object.keys(DIMENSIONER).map(k => [k, aktuel(d.vurderinger, k)?.status]).filter(x => x[1])),
     filer: filer.map(f => ({ fil: f, meta: analyse(d, f, 'metadata')?.resultat, sammenhold: sammenholdFil(d, f) })), usigneret: filer.filter(f => f.c2pamaerke && !analyse(d, f, 'c2pa')).map(f => f.id), useteFiler: filer.filter(f => !brugt.has(f.id)), gamle: alleFoer(d), antalFund: d.soegefund.length, soegt: [...new Set(d.journal.filter(p => p.skabelon === 'ekstern-soegning' && p.data.art !== 'tekst').map(p => p.data.tjeneste))], steder: d.steder, poster, uafklaret: poster.filter(p => p.kategori === 'uafklaret').length,
-    tjekliste: filer.map(f => ({ fil: f.id, ...optael(d.tjekliste.filter(x => x.fil === f.id), f.type) })).filter(x => x.besvaret), detektorer: d.analyser.filter(a => a.metode === 'detektor').length };
+    tjekliste: filer.map(f => ({ fil: f.id, ...optael(d.tjekliste.filter(x => x.fil === f.id), f.type) })).filter(x => x.besvaret), autofund: filer.map(f => [f.id, resultat(d, f)]).filter(x => x[1]).map(([fil, x]) => ({ fil, tekst: x.tekst, klip: x.skift?.length || 0 })), detektorer: d.analyser.filter(a => a.metode === 'detektor').length };
 }
 const kopier = async t => { try { await navigator.clipboard.writeText(t); besked('Teksten er kopieret.'); } catch { besked('Browseren gav ikke adgang til udklipsholderen.', { fejl: true }); } };
 // Er der kommet noget til, siden der blev konkluderet?
-const nytSiden = (d, k) => [...d.journal.filter(p => p.kategori && p.kategori !== 'note'), ...d.soegefund, ...d.vurderinger.filter(v => v.art === 'dimension')].filter(x => x.tid > k.tid).length;
+export const nytSiden = (d, k) => [...d.journal.filter(p => p.kategori && p.kategori !== 'note'), ...d.soegefund, ...d.vurderinger.filter(v => v.art === 'dimension')].filter(x => x.tid > k.tid).length;
 const fejl = e => besked(lagerfejl(e), { fejl: true }), navn = (d, id) => id && (d.filer.find(f => f.id === id)?.navn || 'en fjernet fil');
 const gem = async (d, v, j) => { try { await S.skrivVurdering(d.sag, v, j); S.meld('data', d.sag.id); return true; } catch (e) { fejl(e); return false; } };
 
@@ -45,6 +46,8 @@ export async function konkluder(d, start) {
   if (sl.length && med.i.checked) try { await gemSider(d, sl); } catch (e) { fejl(e); return; }
   if (await gem(d, { art: 'konklusion', konklusioner: valgt(), begrundelse: beg.value.trim() }, ['konklusion-aendret', { konklusioner: valgt() }])) besked('Konklusionen er gemt.');
 }
+// Ét klik: udkastet bliver til brugerens konklusion, og de sider, der er grundlag for, sættes samtidig.
+export async function godkend(d, u) { try { await gemSider(d, sider(d, samlSag(d))); } catch (e) { fejl(e); return; } if (await gem(d, { art: 'konklusion', konklusioner: u.konklusioner, begrundelse: u.hvorfor.join(' ') }, ['konklusion-aendret', { konklusioner: u.konklusioner }])) besked('Konklusionen er gemt.'); }
 function hjaelp(d, gaaTil, s, u) {
   const v = vaegt(s), k = konklusion(d.vurderinger), valgt = k?.konklusioner.length ? k.konklusioner : null, nye = valgt && nytSiden(d, k), link = x => x.rute && knap('Se', () => { if (x.fil) d.valgtFil = x.fil; gaaTil(x.rute); }, 't', { 'aria-label': 'Se: ' + x.tekst });
   const kol = (t, l, tom) => h('div', null, h('h3', null, t), l.length ? h('ul', { class: 'vaegt' }, l.map(x => h('li', null, h('div', null, h('span', { class: 'fri' }, x.tekst), h('small', null, [d.filer.length > 1 && navn(d, x.fil), x.note].filter(Boolean).join(' · '))), link(x)))) : h('p', { class: 'dæmp' }, tom));
@@ -58,7 +61,7 @@ function naeste(d, gaaTil, s, alle) {
     h('section', { class: 'k' }, h('h2', null, 'Det kan styrke grundlaget'), m.length ? h('ol', { class: 'mangl' }, m.map(x => h('li', null, h('div', null, h('b', null, x.tekst), x.hvorfor && h('small', null, x.hvorfor)), knap(x.rute ? 'Gå til' : 'Vurdér', () => { if (!x.rute) return vurder(d, 'oprindelse', alle); if (x.fil) d.valgtFil = x.fil; gaaTil(x.rute); }, null, { 'aria-label': `${x.rute ? 'Gå til' : 'Vurdér'}: ${x.tekst}` })))) : h('p', null, 'De vigtigste skridt er gennemført. Det er stadig dig, der skal vurdere, om grundlaget holder.')),
     h('section', { class: 'k' }, h('div', { class: 'hr' }, h('h2', null, 'Spørg kilden'), knap('Kopiér', () => kopier(q.map(x => '- ' + x).join('\n')), null, { 'aria-label': 'Kopiér spørgsmålene til kilden' })), h('ul', { class: 'spk' }, q.map(x => h('li', null, x))), h('p', { class: 'dæmp' }, 'Stil åbne spørgsmål først. Vent med at fortælle, hvad du har fundet i filen.')));
 }
-const skriv = (d, s, l) => h('div', { class: 'skriv' }, h('h3', null, 'Sådan kan du skrive det'), l.map(k => { const x = formulering(k, s.video); return h('div', null, h('p', { class: 'fri' }, x.skriv, ' ', knap('Kopiér', () => kopier(x.skriv), 't', { 'aria-label': 'Kopiér formuleringen: ' + KONKLUSIONER[k] })), h('small', null, x.undgaa)); }));
+export const skriv = (d, s, l) => h('div', { class: 'skriv' }, h('h3', null, 'Sådan kan du skrive det'), l.map(k => { const x = formulering(k, s.video), g = k === 'forkert' && s.gamle.filter(y => y.datoOk && y.matchOk).sort((a, b) => a.publiceret.localeCompare(b.publiceret))[0]; if (g) x.skriv = x.skriv.replace('[dato] hos [medie]', () => `${F.visDato(g.publiceret)} hos ${g.medie}`); return h('div', null, h('p', { class: 'fri' }, x.skriv, ' ', knap('Kopiér', () => kopier(x.skriv), 't', { 'aria-label': 'Kopiér formuleringen: ' + KONKLUSIONER[k] })), h('small', null, x.undgaa)); }));
 export function vurdering(d, { gaaTil }) {
   const s = samlSag(d), u = udkast(s);
   const alle = forslagTil(d), aabne = aabneForslag(alle, d.vurderinger), k = konklusion(d.vurderinger), afviste = d.vurderinger.filter(v => v.art === 'afvist' && alle.some(x => v.forslag?.includes(x.noegle)));

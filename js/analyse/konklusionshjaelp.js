@@ -3,6 +3,8 @@
 import { KONKLUSIONER } from './vurdering.js';
 const POSITIV = ['groen', 'blaa'];
 
+// Står det påståede sted i den læste tekst? Kun ord på mindst fire bogstaver.
+export const stedITekst = (sted, tekst) => { const t = (tekst || '').toLowerCase(); return (sted || '').split(/[^\p{L}]+/u).filter(o => o.length > 3).find(o => t.includes(o.toLowerCase())) || null; };
 // Det, brugeren selv har noteret, der taler for eller imod stedet, tiden eller hændelsen.
 export function egneFund(s) { const k = u => s.steder.filter(x => x.art === 'kendetegn' && x.udfald === u).map(x => ({ tekst: `Kendetegn ${u === 'passer' ? 'passer' : 'passer ikke'} med stedet: ${x.beskrivelse}.` })), p = c => s.poster.filter(x => !x.maskinel && x.kategori === c).map(x => ({ id: x.id, tekst: x.tekst })); return { for: [...k('passer'), ...p('bekraeftet')], imod: [...k('afviger'), ...p('uoverensstemmelse')] }; }
 
@@ -34,6 +36,7 @@ export function vaegt(s) {
   const kendt = p => p.kategori === 'uoverensstemmelse' && s.filer.some(x => x.fil.id === p.fil && x.sammenhold.some(y => y.udfald !== 'ukendt' && p.tekst?.includes(y.fundet) && p.tekst.startsWith(y.titel)));
   for (const p of s.poster) { if (p.maskinel || p.kategori === 'ai') ind('svag', p.tekst, 'journal', p.fil, 'Maskinel vurdering'); else if (p.kategori === 'bekraeftet') ind('for', p.tekst, 'journal', p.fil, 'Noteret af dig'); else if (p.kategori === 'uoverensstemmelse' && !kendt(p)) ind('imod', p.tekst, 'journal', p.fil, 'Noteret af dig'); }
   for (const x of s.tjekliste) if (x.mulig + x.dokumenteret) ind('svag', `Tjeklisten har ${x.mulig + x.dokumenteret} ${x.mulig + x.dokumenteret === 1 ? 'mulig fejl' : 'mulige fejl'}.`, 'aidetektion', x.fil, 'Kan have naturlige forklaringer.');
+  for (const x of s.autofund || []) { const o = stedITekst(s.sag.paastaaetSted, x.tekst); if (o) ind('for', `Teksten i filen nævner “${o}”, som kilden har oplyst som sted.`, 'geolokation', x.fil, 'Læst af appen. Kontrollér teksten.'); if (x.klip) ind('svag', `Videoen har ${x.klip === 1 ? 'et muligt klip' : `${x.klip} mulige klip`}.`, 'videoanalyse', x.fil, 'Spørg kilden, om videoen er klippet.'); }
   if (s.detektorer) ind('svag', `${s.detektorer === 1 ? 'Et resultat' : s.detektorer + ' resultater'} fra AI-detektorer er noteret.`, 'aidetektion', null, 'Detektorer tager ofte fejl.');
   return ud;
 }

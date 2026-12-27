@@ -146,7 +146,7 @@ Ikke prøvet: svar fra en rigtig AI-assistent, SynthID Detector og OpenAI Verify
 
 ## Udført i fase 7
 
-Alle 156 automatiske prøver bestod i Chromium 159.
+Alle 165 automatiske prøver bestod i Chromium 159.
 
 | Prøve | Resultat |
 |---|---|

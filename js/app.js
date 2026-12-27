@@ -34,8 +34,10 @@ function toppen() {
   const e = ekstern(), f = erFortrolig(), s = f ? 'Fortrolig tilstand' : e ? 'Ekstern tjeneste: ' + e : 'Lokal behandling'; if (tilstand.textContent !== s) tilstand.replaceChildren(f ? ikon('laas') : h('i'), s); tilstand.classList.toggle('fort', f); tilstand.classList.toggle('eks', !f && !!e);
   const sv = data && svar(data), noegle = JSON.stringify([rute, !!data, sv, data && aendretrute(data)]); if (nav.dataset.n === noegle) return; nav.dataset.n = noegle; // ellers mister menuen tastaturfokus
   const fokus = nav.contains(document.activeElement) ? document.activeElement.getAttribute('href') : null, punkt = (r, ik, navn, st, her = rute === r) => h('a', { href: '#/' + r, 'aria-current': her ? 'page' : null }, ikon(ik), navn, st && h('i', { class: 'stand ' + st, title: STAND[st] }), st && h('span', { class: 'kunlyd' }, STAND[st]));
+  // Resten er til den, der vil dykke ned. Valget huskes.
+  const mere = (...l) => { const inde = ['billedsoegning', 'metadata', 'geolokation', 'billedanalyse', 'videoanalyse', 'aidetektion', 'vurdering', 'journal'].includes(rute), e = h('details', { open: inde || localStorage.getItem('verifikation-menu') === '1' }, h('summary', null, 'Undersøg selv'), l); e.querySelector('summary').onclick = () => localStorage.setItem('verifikation-menu', e.open ? '0' : '1'); return e; };
   nav.replaceChildren(h('div', { class: 'logo' }, h('img', { src: 'ikoner/symbol.svg', alt: '' }), 'VERIFIKATION'), punkt('start', 'ny', 'Ny undersøgelse', null, ['start', 'ny'].includes(rute)), punkt('mine', 'mine', 'Mine undersøgelser'),
-    ...(data ? [h('hr'), punkt('overblik', 'overblik', 'Overblik', null, ['overblik', 'ret'].includes(rute)), h('h2', null, 'Undersøg'), ...SPOERGSMAAL.map(([k, navn, , r]) => { const m = r(data); return punkt(m, m, navn, sv[k].stand, rute === m || (k === 'aendret' && ['billedanalyse', 'videoanalyse'].includes(rute))); }), h('h2', null, 'Afslut'), punkt('vurdering', 'vurdering', 'Vurdering'), punkt('rapport', 'rapport', 'Rapport'), punkt('journal', 'journal', 'Journal')] : []), h('hr'), punkt('indstillinger', 'indstillinger', 'Indstillinger'), h('small', null, `Udviklet af RH · version ${VERSION}`)); if (fokus) nav.querySelector(`[href="${fokus}"]`)?.focus();
+    ...(data ? [h('hr'), punkt('overblik', 'overblik', 'Overblik', null, ['overblik', 'ret'].includes(rute)), punkt('rapport', 'rapport', 'Rapport'), mere(...SPOERGSMAAL.map(([k, navn, , r]) => { const m = r(data); return punkt(m, m, navn, sv[k].stand, rute === m || (k === 'aendret' && ['billedanalyse', 'videoanalyse'].includes(rute))); }), punkt('vurdering', 'vurdering', 'Vurdering'), punkt('journal', 'journal', 'Journal'))] : []), h('hr'), punkt('indstillinger', 'indstillinger', 'Indstillinger'), h('small', null, `Udviklet af RH · version ${VERSION}`)); if (fokus) nav.querySelector(`[href="${fokus}"]`)?.focus();
 }
 async function hentData() {
   const sag = aktivId && await S.hentSag(aktivId); if (!sag) { if (aktivId) { aktivId = null; localStorage.removeItem(AKTIV); } data = null; saetFortrolig(false); return; }
@@ -53,8 +55,8 @@ function vaelgFilId(id) { data.valgtFil = id; if (data.filer.find(f => f.id === 
 // Sørger for, at den valgte fil passer til siden.
 function retFil() { const ok = FILRUTER[rute]; if (!data || !ok) return; const l = data.filer.filter(ok); if (rute === 'videoanalyse' || rute === 'billedanalyse') { const t = rute === 'videoanalyse' ? 'video' : 'image'; if (data.filer.find(f => f.id === data.valgtFil)?.type !== t) data.valgtFil = data.filer.find(f => f.type === t)?.id || data.valgtFil; } else if (rute === 'billedsoegning') { if (!data.soeg?.fil && l.some(f => f.id === data.valgtFil)) data.soeg = { ...data.soeg, fil: data.valgtFil }; } else if (!l.some(f => f.id === data.valgtFil)) data.valgtFil = l[0]?.id; }
 function videre() {
-  const i = SPOERGSMAAL.findIndex(x => x[3](data) === rute || (x[0] === 'aendret' && ['billedanalyse', 'videoanalyse'].includes(rute))); if (i < 0) return null; const n = SPOERGSMAAL[i + 1];
-  return h('div', { class: 'videre' }, knap('Til overblikket', () => gaaTil('overblik')), knap(n ? 'Næste: ' + n[2] : 'Næste: Vurdering', () => gaaTil(n ? n[3](data) : 'vurdering')));
+  if (!TITLER[rute]) return null;
+  return h('div', { class: 'videre' }, knap('Til overblikket', () => gaaTil('overblik')));
 }
 async function tegn(ny = false) {
   // Heller ikke et felt, brugeren netop har klikket i, må forsvinde under fingrene, når analysen bliver færdig.

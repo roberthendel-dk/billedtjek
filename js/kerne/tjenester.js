@@ -11,6 +11,7 @@ export const TJENESTER = {
   kort: { navn: 'OpenStreetMap, kort', vaerter: ['https://tile.openstreetmap.org'], sender: 'Hvilket udsnit af kortet du ser på. Det kan afsløre det sted, du undersøger.' },
   sted: { navn: 'OpenStreetMap, stedssøgning', vaerter: ['https://nominatim.openstreetmap.org'], sender: 'Den tekst, du søger efter.' },
   dmi: { navn: 'DMI', vaerter: ['https://opendataapi.dmi.dk'], sender: 'Stedet, afrundet til ca. 1 km, som midten af et søgeområde samt dato og tidspunkt.' },
+  vision: { navn: 'Google Cloud Vision', vaerter: ['https://vision.googleapis.com'], sender: 'Billedet, formindsket og uden metadata, samt din egen nøgle. Bruges til at finde sider med samme billede.' },
   openmeteo: { navn: 'Open-Meteo', vaerter: ['https://archive-api.open-meteo.com', 'https://customer-archive-api.open-meteo.com'], sender: 'Stedets koordinater med to decimaler (ca. 1 km) samt datoen.' },
 };
 // Leverandørernes egne kontroller af usynlige vandmærker, kontrolleret 27.12.2026. Appen åbner kun siden; brugeren afleverer selv filen.

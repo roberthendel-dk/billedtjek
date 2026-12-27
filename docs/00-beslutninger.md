@@ -201,7 +201,17 @@ Modulet viser "Ingen lokal detektor er tilgængelig". Metadata, C2PA, tjekliste 
 
 **B-77 Ét samlet opslag.** Sted og vejr slås op med ét samtykke, der viser begge modtagere og det, der sendes. Brugeren bekræfter det fundne sted, som gemmes som det påståede sted.
 
+**B-78 Automatisk billedsøgning med Google Cloud Vision.** Godkendt af brugeren 27.12.2026. Kræver brugerens egen nøgle, som ligger i browserens lager, sendes i en header og aldrig kommer med i eksport, journal eller adresse. Billedet formindskes til højst 1600 pixels og får ingen metadata eller filnavn med. For video sendes op til tre enkeltbilleder. Google oplyser, at billedet kun behandles i hukommelsen (docs.cloud.google.com/vision/docs/data-usage, læst 27.12.2026). Svaret har ingen publiceringsdato. Appen læser en mulig dato i sidens adresse, men den er kun et spor, og først brugerens svar gør den til et hårdt fund. Appen stopper ved 1.000 søgninger om måneden, talt i denne browser. Sidens oprindelse sendes med, så nøglen kan begrænses til webstedet.
+
+**B-79 Ét resultat og ét spørgsmål.** Brugeren skrev 27.12.2026, at der var for mange ting at forholde sig til. Overblikket viser nu kildens oplysninger, ét resultat og højst ét spørgsmål. Der stilles højst tre spørgsmål i alt, og ingen, når konklusionen allerede er dokumenteret. Læst tekst sammenholdes selv med det påståede sted, og klip i videoer nævnes under Vurdering i stedet for at blive et spørgsmål. Alt andet ligger under "Se detaljerne" og "Undersøg selv", og valget huskes. "Godkend" gemmer udkastet med ét klik. Det ændrer B-75.
+
+**B-80 Fast ja til opslag.** Opslag begynder, når brugeren trykker Undersøg. Brugeren kan vælge "Gør det uden at spørge fremover". Det fraviger kravet om at blive spurgt i hver sag, men kun efter brugerens eget valg, og det kan tages tilbage i Indstillinger. Det gælder aldrig fortrolige undersøgelser. Ligger alle steder med samme navn inden for 30 km, bruges det første uden at spørge, og stedet vises.
+
+**B-81 Sletning på oversigten.** Hver undersøgelse har en skraldespand, og flere kan vælges og slettes samlet. Begge dele kræver en bekræftelse, fordi sletning ikke kan fortrydes.
+
 ## 3. Kendte risici
+
+- Nøglen til Google Cloud Vision ligger ukrypteret i browseren. Andre med adgang til computeren kan læse den. Derfor skal den begrænses til webstedet og til Cloud Vision API.
 
 - Den anonyme rapport viser tidspunkter for arbejdet i journalen. De kan i sjældne tilfælde pege på, hvornår materialet blev modtaget. Journalen kan fravælges.
 

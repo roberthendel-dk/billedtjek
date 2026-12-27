@@ -1,7 +1,7 @@
 // Små byggeklodser til brugerfladen. Al tekst sættes som tekst, aldrig som HTML.
 const NS = 'http://www.w3.org/2000/svg';
 export const IKONER = {
-  overblik: 'M4 5h7v6H4zM13 5h7v3h-7zM13 11h7v8h-7zM4 14h7v5H4z', ny: 'M12 5v14M5 12h14', mine: 'M4 7h6l2 2h8v10H4z',
+  overblik: 'M4 5h7v6H4zM13 5h7v3h-7zM13 11h7v8h-7zM4 14h7v5H4z', ny: 'M12 5v14M5 12h14', mine: 'M4 7h6l2 2h8v10H4z', skrald: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5',
   journal: 'M6 4h12v16H6zM9 8h6M9 12h6M9 16h3', indstillinger: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',
   metadata: 'M5 5h9l5 5v9H5zM8 13h8M8 16h5',
   billedanalyse: 'M4 6h16v12H4zM4 15l5-4 4 3 3-2 4 3',
