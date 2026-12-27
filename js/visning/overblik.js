@@ -1,0 +1,60 @@
+import { h, knap, F, miniature, valgliste, eksportdialog, vaelgFil } from './faelles.js';
+import * as S from '../data/sager.js';
+import { MATERIALE, KATEGORIER, ARBEJDSSTATUS } from '../konstanter.js';
+import { igang, afbryd, genstart, genvaelg, tilfoejFiler, tekniskeOplysninger } from '../analyse/filanalyse.js';
+import { forhold } from '../analyse/filformat.js';
+import { posttekst } from '../data/journaltekst.js';
+import { erFortrolig, sikkerUrl } from '../kerne/netvaerk.js';
+import { bekraeft, besked } from '../kerne/dom.js';
+import { dropzone, lagerfejl } from './sagsform.js';
+
+function mangler({ sag, filer, personer, journal }, gaa) {
+  const r = [], f = (t, b, k, fn) => r.push({ t, b, k, fn }), ret = () => gaa('ret');
+  if (!filer.length) f('Tilføj materialet', 'Der er endnu ingen filer i undersøgelsen.');
+  if (!sag.paastand) f('Beskriv påstanden', 'Uden den er der intet at kontrollere materialet imod.', 'Udfyld', ret);
+  if (!personer.some(p => p.rolle === 'kilde')) f('Notér, hvor materialet kommer fra', 'Kilden er ikke registreret.', 'Udfyld', ret);
+  if (filer.length && !filer.some(x => x.materiale === 'original')) f('Bed kilden om originalfilen', 'Ingen af filerne er registreret som original. Kopier mister ofte metadata.');
+  if ((sag.paastaaetTid?.praecision || 'ukendt') === 'ukendt') f('Find ud af, hvornår det skulle være optaget', 'Tidspunktet er ukendt.', 'Udfyld', ret);
+  if (!sag.paastaaetSted) f('Find ud af, hvor det skulle være optaget', 'Stedet er ukendt.', 'Udfyld', ret);
+  if (journal.some(p => p.kategori === 'uafklaret')) f('Følg op på uafklarede spørgsmål', F.antal(journal.filter(p => p.kategori === 'uafklaret').length, 'spørgsmål er noteret', 'spørgsmål er noteret') + ' i journalen.', 'Journal', () => gaa('journal'));
+  return r;
+}
+function filkort(d, f, gaa) {
+  const { sag } = d, k = igang.get(f.id), har = S.originaler.has(f.id) || sag.gemOriginaler, el = h('article', { class: 'fil' }), t = f.teknik || {}, gennemfoer = p => p.catch(e => besked(lagerfejl(e), { fejl: true }));
+  const mat = valgliste(MATERIALE, f.materiale); mat.setAttribute('aria-label', 'Materialet ' + f.navn + ' er');
+  mat.onchange = () => gennemfoer(S.skrivFil(sag, { ...f, materiale: mat.value }, { poster: [['materiale', { fil: f.id, til: MATERIALE[mat.value].toLowerCase() }]] }).then(() => S.meld('data', sag.id)));
+  const linje = [f.format, t.bredde && `${F.tal(t.bredde)} × ${F.tal(t.hoejde)}`, t.varighed && F.varighed(t.varighed), F.stoerrelse(f.stoerrelse)].filter(Boolean).join(' · ');
+  const noter = [], n = (tekst, adv) => noter.push(h('p', { class: adv ? 'adv' : 'dæmp' }, tekst));
+  if (k) noter.push(h('p', { class: 'dæmp', 'data-fremdrift': f.id }, k.trin));
+  else if (f.status === 'fejl') n('Analysen mislykkedes: ' + f.fejl, true); else if (f.status !== 'faerdig') n(har ? 'Analysen blev ikke færdig.' : 'Analysen blev afbrudt, da siden blev lukket. Vælg filen igen for at køre den.', true);
+  if (f.status === 'faerdig') {
+    if (f.forklaring) n(f.forklaring, true);
+    if (f.endelser && !f.endelser.includes(f.endelse)) n(`Endelsen er ${f.endelse ? '.' + f.endelse : 'udeladt'}, men indholdet er ${f.format}. Det kan skyldes, at filen er omdøbt eller gemt af et program, der ikke retter endelsen.`, true);
+    if (t.afkortet) n('Filens slutning mangler. Den er formentlig ikke hentet eller overført helt.', true); else if (t.beskadiget) n('Filens struktur kan ikke læses fuldt ud. Den kan være beskadiget.', true); if (t.forStor) n('Billedet er over 256 MB, så kun format og fingeraftryk er undersøgt.', true);
+    if (t.ekstra > 1024) n('Der ligger data efter billedets slutning. Det er almindeligt for "levende" fotos og billeder med dybdekort, men kan også være noget, der er føjet til.');
+    if (f.visning?.grund && !f.forklaring) n(f.visning.grund); if (!har && !k) n('Originalfilen er ikke gemt. Vælg den igen for at fortsætte analysen.');
+    if (d.dubletter?.[f.id]?.length) noter.push(h('p', { class: 'adv' }, 'Samme fil findes i: ', d.dubletter[f.id].map((s, i) => [i ? ', ' : '', knap(`${s.sagsnummer || 'Midlertidig'} ${s.titel || ''}`.trim(), () => gaa('overblik', s.id), 'link')])));
+  }
+  const teknik = f.status === 'faerdig' && h('details', null, h('summary', null, 'Tekniske oplysninger'), h('table', { class: 'tek' }, h('tbody', null, tekniskeOplysninger(f, { ...F, forhold }).map(([a, b]) => h('tr', null, h('th', { scope: 'row' }, a), h('td', { class: a === 'SHA-256' ? 'mono' : null }, b))))), knap('Kopiér oplysninger', async () => { try { await navigator.clipboard.writeText(tekniskeOplysninger(f, { ...F, forhold }).map(r => r.join(': ')).join('\n')); besked('Oplysningerne er kopieret.'); } catch { besked('Browseren gav ikke adgang til udklipsholderen.', { fejl: true }); } }));
+  if (teknik) { teknik.open = d.aabne.has(f.id); teknik.ontoggle = () => teknik.open ? d.aabne.add(f.id) : d.aabne.delete(f.id); }
+  const kn = h('div', { class: 'kn' });
+  if (k) kn.append(knap('Afbryd', () => afbryd(f.id))); else {
+    if (f.status !== 'faerdig' && S.originaler.has(f.id)) kn.append(knap('Kør analysen igen', () => genstart(sag, f)));
+    if (!har) kn.append(knap('Vælg filen igen', async () => { const [x] = await vaelgFil('image/*,video/*,.' + f.endelse); if (x) gennemfoer(genvaelg(sag, f, x)); }));
+    kn.append(knap('Fjern', async () => { if (await bekraeft('Fjern filen?', `${f.navn} fjernes fra undersøgelsen. Filen på din computer røres ikke. Journalen noterer, at en fil er fjernet.`, 'Fjern', true)) gennemfoer(S.fjernFil(sag, f).then(() => S.meld('data', sag.id))); }, 't'));
+  }
+  el.append(miniature(f, 'Miniature af ' + f.navn), h('div', { class: 'filind' }, h('div', { class: 'filh' }, h('div', null, h('h3', null, f.navn), h('p', { class: 'dæmp' }, linje)), mat), noter, teknik, kn)); return el;
+}
+export function overblik(d, { gaaTil }) {
+  const { sag, filer, personer, journal } = d, navn = r => personer.find(p => p.rolle === r)?.navn, m = mangler(d, gaaTil), fund = journal.filter(p => p.kategori && p.kategori !== 'note').sort((a, b) => b.tid - a.tid), url = sag.url && sikkerUrl(sag.url);
+  const rk = (a, b) => b && [h('dt', null, a), h('dd', null, b)], midl = S.erMidlertidig(sag.id);
+  const el = h('div', null,
+    midl && h('div', { class: 'adv linje' }, h('span', null, h('b', null, 'Midlertidig undersøgelse. '), 'Den forsvinder, når du lukker eller genindlæser siden.'), knap('Gem permanent', async () => { try { const s = await S.gemPermanent(sag); besked(`Gemt som ${s.sagsnummer}.`); gaaTil('overblik', s.id); } catch (e) { besked(lagerfejl(e), { fejl: true }); } })),
+    h('div', { class: 'g2' },
+      h('section', { class: 'k paa' + (filer.length ? '' : ' uden') }, filer.length > 0 && miniature(filer[0], ''), h('div', null, h('h2', null, 'Hvad hævdes der?'), h('p', { class: 'stor' + (sag.paastand ? '' : ' dæmp') }, sag.paastand || 'Påstanden er ikke beskrevet endnu.'),
+        h('dl', null, rk('Påstået tid', F.visTid(sag.paastaaetTid)), rk('Påstået sted', sag.paastaaetSted || 'Ukendt'), rk('Påstået fotograf', navn('fotograf')), rk('Kilde', [navn('kilde'), sag.kildetype].filter(Boolean).join(', ') || 'Ukendt'), rk('Modtaget', [sag.modtaget?.praecision && sag.modtaget.praecision !== 'ukendt' && F.visTid(sag.modtaget), sag.modtagetVia].filter(Boolean).join(', ')), rk('Oprindelig URL', url && (erFortrolig() ? h('span', null, url, h('small', null, 'Linket er slået fra i fortrolig tilstand.')) : h('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, url))), rk('Beskrivelse', sag.beskrivelse), rk('Egne noter', sag.noter), rk('Tags', sag.tags?.join(', ')), rk('Status', ARBEJDSSTATUS[sag.arbejdsstatus])), h('div', { class: 'kn' }, knap('Ret oplysninger', () => gaaTil('ret')), knap('Eksportér', () => eksportdialog(sag)), knap('Slet', async () => { if (!await bekraeft('Slet hele undersøgelsen?', `${sag.sagsnummer || 'Den midlertidige undersøgelse'} slettes med filoplysninger, noter og journal. Det kan ikke fortrydes. Eksportér først, hvis du vil have en kopi.`, 'Slet undersøgelsen', true)) return; try { await S.sletSag(sag.id); besked('Undersøgelsen er slettet.'); gaaTil('mine', null); } catch (e) { besked(lagerfejl(e), { fejl: true }); } }, 't')))),
+      h('section', { class: 'k' }, h('h2', null, 'Hvad mangler at blive undersøgt?'), m.length ? h('ul', { class: 'lav' }, m.map(x => h('li', null, h('div', null, h('b', null, x.t), x.b), x.k && knap(x.k, x.fn)))) : h('p', { class: 'dæmp' }, 'Grundoplysningerne er på plads. Notér dine næste skridt som uafklarede spørgsmål i journalen.'))),
+    h('section', { class: 'k' }, h('h2', null, 'Materiale'), filer.map(f => filkort(d, f, gaaTil)), dropzone(x => tilfoejFiler(sag, x).catch(e => besked(lagerfejl(e), { fejl: true })), filer.length ? 'Træk flere filer hertil' : undefined)),
+    h('section', { class: 'k' }, h('div', { class: 'hr' }, h('h2', null, 'Hvad ved vi, og hvorfra?'), knap('Skriv i journalen', () => gaaTil('journal'))), fund.length ? h('div', { class: 'rul' }, h('table', null, h('thead', null, h('tr', null, ['Fund', 'Type', 'Kilde', 'Tidspunkt'].map(x => h('th', { scope: 'col' }, x)))), h('tbody', null, fund.map(p => h('tr', null, h('td', { class: 'fri' }, posttekst(p, filer)), h('td', null, KATEGORIER[p.kategori]), h('td', null, p.auto ? 'Automatisk filanalyse' : 'Egen registrering'), h('td', null, F.tidspunkt(p.tid))))))) : h('p', { class: 'dæmp' }, 'Der er ingen fund endnu. Automatiske observationer og dine egne fund fra journalen vises her.')));
+  return { titel: 'Overblik', el };
+}

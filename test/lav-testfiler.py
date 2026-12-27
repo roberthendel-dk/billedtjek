@@ -54,6 +54,16 @@ im.save(UD / "uden-metadata.jpg", quality=90)
 im.save(UD / "test.tiff", compression="tiff_lzw")
 im.save(UD / "test.heic", quality=80)
 
+im.save(UD / "test.webp", quality=80)
+im.save(UD / "test.avif", quality=70)
+im.save(UD / "progressiv.jpg", quality=75, progressive=True)
+smaa = [im.resize((120, 80)).rotate(v).convert("P") for v in (0, 5, 10)]
+smaa[0].save(UD / "test.gif", save_all=True, append_images=smaa[1:], duration=200)
+# Fejl med vilje: forkert endelse, afkortet fil og en webside gemt som billede
+(UD / "forkert-endelse.png").write_bytes((UD / "exif.jpg").read_bytes())
+(UD / "afkortet.jpg").write_bytes((UD / "uden-metadata.jpg").read_bytes()[:60000])
+(UD / "webside.jpg").write_text("<!DOCTYPE html><html><title>Ikke et billede</title></html>")
+
 # Tekst til OCR
 t = Image.new("RGB", (1100, 420), "white")
 d = ImageDraw.Draw(t)
@@ -78,6 +88,7 @@ def video(navn, *arg):
 video("scener.webm", "-c:v", "libvpx-vp9", "-b:v", "300k", "-c:a", "libopus")
 video("scener.mp4", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac",
       "-metadata", "creation_time=2024-06-21T11:15:00Z")
+video("scener.mov", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-f", "mov")
 video("scener.avi", "-c:v", "mpeg4", "-c:a", "mp3")
 
 FACIT = {

@@ -1,0 +1,27 @@
+// Automatiske journalposter gemmes som skabelon og henvisning. Navne slås op her, så de kan udelades i en anonym rapport.
+import { antal } from '../kerne/format.js';
+export const FELTNAVNE = { titel: 'arbejdstitel', beskrivelse: 'beskrivelse', paastand: 'påstand', paastaaetTid: 'påstået tidspunkt', paastaaetSted: 'påstået sted', fotograf: 'påstået fotograf', kilde: 'kilde', kildetype: 'kildetype', modtaget: 'modtaget', modtagetVia: 'modtaget via', url: 'oprindelig URL', noter: 'egne noter', tags: 'tags', arbejdsstatus: 'status', gemOriginaler: 'lagring af originalfiler', gemMiniaturer: 'lagring af miniaturer' };
+const T = {
+  'sag-oprettet': d => d.midlertidig ? 'Midlertidig undersøgelse oprettet' : 'Undersøgelse oprettet',
+  'sag-aendret': d => 'Sagsoplysninger ændret: ' + d.felter.map(f => FELTNAVNE[f] || f).join(', '),
+  'fortrolig-til': () => 'Markeret som fortrolig', 'fortrolig-fra': () => 'Fortrolig markering fjernet',
+  'fil-indlaest': (d, f) => `Fil indlæst: ${f(d.fil)}`,
+  'fil-analyseret': (d, f) => `Filanalyse gennemført for ${f(d.fil)}. SHA-256 beregnet. Værktøjer: ${d.vaerktoejer.join(', ')}`,
+  'fil-fejl': (d, f) => `Filanalyse mislykkedes for ${f(d.fil)}`,
+  'fil-endelse': (d, f) => `${f(d.fil)} har endelsen .${d.endelse}, men indholdet er ${d.format}`,
+  'fil-dublet': (d, f) => `${f(d.fil)} findes også i ${antal(d.antal, 'anden undersøgelse', 'andre undersøgelser')}`,
+  'fil-afkortet': (d, f) => `${f(d.fil)} mangler sin slutmarkering og er formentlig afkortet`,
+  'fil-fjernet': d => 'En fil blev fjernet fra undersøgelsen' + (d.sha ? ` (SHA-256 begynder med ${d.sha})` : ''),
+  'fil-samme-sag': d => `Samme fil blev tilføjet igen og derfor afvist (SHA-256 begynder med ${d.sha})`,
+  'original-genvalgt': (d, f) => `Originalfilen til ${f(d.fil)} blev valgt igen. SHA-256 passer`,
+  'original-afvist': (d, f) => `En anden fil blev forsøgt brugt som ${f(d.fil)} og afvist. SHA-256 passer ikke`,
+  'materiale': (d, f) => `${f(d.fil)} registreret som ${d.til}`,
+  'eksporteret': d => 'Undersøgelsen eksporteret som JSON' + (d.originaler ? ' med originalfiler' : ' uden originalfiler'),
+  'importeret': () => 'Undersøgelsen importeret fra JSON', 'gemt-permanent': () => 'Midlertidig undersøgelse gemt permanent',
+  'post-slettet': () => 'En manuel journalpost blev slettet',
+};
+export function posttekst(p, filer) {
+  if (!p.auto) return p.tekst; const f = id => filer.find(x => x.id === id)?.navn || 'en fjernet fil';
+  return kendtSkabelon(p.skabelon) ? T[p.skabelon](p.data, f) : 'Ukendt hændelse';
+}
+export const kendtSkabelon = s => Object.hasOwn(T, s);

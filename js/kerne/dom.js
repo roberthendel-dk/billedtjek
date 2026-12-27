@@ -1,0 +1,54 @@
+// Små byggeklodser til brugerfladen. Al tekst sættes som tekst, aldrig som HTML.
+const NS = 'http://www.w3.org/2000/svg';
+export const IKONER = {
+  overblik: 'M4 5h7v6H4zM13 5h7v3h-7zM13 11h7v8h-7zM4 14h7v5H4z', ny: 'M12 5v14M5 12h14', mine: 'M4 7h6l2 2h8v10H4z',
+  journal: 'M6 4h12v16H6zM9 8h6M9 12h6M9 16h3', indstillinger: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',
+  menu: 'M4 7h16M4 12h16M4 17h16', laas: 'M7 11h10v9H7zM9 11V8a3 3 0 0 1 6 0v3', fil: 'M6 3h8l4 4v14H6zM14 3v4h4', video: 'M4 6h16v12H4zM10 9.5v5l4-2.5z',
+};
+export function ikon(navn) {
+  const s = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path');
+  s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', IKONER[navn]); s.append(p); return s;
+}
+export function h(tag, egenskaber, ...boern) {
+  const e = document.createElement(tag);
+  for (const [n, v] of Object.entries(egenskaber || {})) {
+    if (v == null || v === false) continue;
+    if (n.startsWith('on')) e.addEventListener(n.slice(2), v);
+    else if (n === 'value') e.value = v;
+    else if (n === 'checked') e.checked = true;
+    else e.setAttribute(n, v === true ? '' : v);
+  }
+  e.append(...boern.flat(3).filter(b => b != null && b !== false)); return e;
+}
+export const knap = (tekst, onclick, klasse, ekstra) => h('button', { type: 'button', class: klasse, onclick, ...ekstra }, tekst);
+
+export function besked(tekst, { fejl = false, handling } = {}) {
+  const sted = document.getElementById('beskeder');
+  const b = h('div', { class: 'besked' + (fejl ? ' fejl' : ''), role: fejl ? 'alert' : 'status' }, h('span', null, tekst));
+  if (handling) b.append(knap(handling.tekst, () => { b.remove(); handling.goer(); }));
+  b.append(knap('Luk', () => b.remove(), 't'));
+  b.dataset.tid = Date.now(); sted.append(b); while (sted.children.length > 3) sted.firstChild.remove(); if (!fejl) setTimeout(() => b.remove(), 6000);
+}
+
+export const rydBeskeder = () => { for (const b of document.querySelectorAll('.besked')) if (Date.now() - b.dataset.tid > 1500) b.remove(); };
+
+// Viser en dialog og svarer med den valgte knaps værdi, eller null hvis den lukkes.
+export function dialog(titel, indhold, knapper) {
+  return new Promise(svar => {
+    const d = h('dialog', { 'aria-labelledby': 'dtitel' }, h('h2', { id: 'dtitel' }, titel), h('div', { class: 'dind' }, indhold));
+    let valg = null;
+    d.append(h('div', { class: 'kn' }, knapper.map(k => knap(k.tekst, () => { if (k.kontrol && !k.kontrol()) return; valg = k.vaerdi; d.close(); }, k.klasse, k.ekstra))));
+    d.addEventListener('close', () => { d.remove(); svar(valg); });
+    document.body.append(d); d.showModal();
+  });
+}
+export const bekraeft = (titel, tekst, ja, farlig) => dialog(titel, h('p', null, tekst), [{ tekst: 'Annullér', vaerdi: null }, { tekst: ja, vaerdi: true, klasse: farlig ? 'farlig' : 'p' }]);
+
+export function gemFil(blob, navn) {
+  const u = URL.createObjectURL(blob), a = h('a', { href: u, download: navn }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
+}
+const hentede = new Map();
+export function script(sti) {
+  if (!hentede.has(sti)) hentede.set(sti, new Promise((ok, f) => { const s = h('script', { src: new URL('../../' + sti, import.meta.url).href }); s.onload = ok; s.onerror = () => { hentede.delete(sti); f(Error('Kunne ikke hente ' + sti)); }; document.head.append(s); }));
+  return hentede.get(sti);
+}

@@ -1,0 +1,106 @@
+// Sager, filer og journal. Al skrivning går gennem gem(), så status i toppen altid er sand.
+import { idb, hukommelse, LAGRE, Konflikt } from './db.js';
+export { Konflikt };
+export const hændelser = new EventTarget();
+export const meld = (navn, detail) => hændelser.dispatchEvent(new CustomEvent(navn, { detail }));
+const kanal = 'BroadcastChannel' in window ? new BroadcastChannel('verifikation') : null;
+if (kanal) kanal.onmessage = e => meld('andenfane', e.data);
+
+export const originaler = new Map(); // filens ID → File. Findes kun, mens siden er åben.
+export const nytId = p => `${p}_${crypto.randomUUID()}`;
+const lager = sag => hukommelse.har(typeof sag === 'string' ? sag : sag.id) ? hukommelse : idb;
+export const erMidlertidig = id => hukommelse.har(id);
+export const antalMidlertidige = () => hukommelse.antal();
+
+async function gem(l, ops, valg) {
+  meld('gem', { status: 'gemmer' });
+  try {
+    await l.skriv(ops, valg); meld('gem', { status: l === idb ? 'gemt' : 'midlertidig', tid: Date.now() });
+    if (l === idb) kanal?.postMessage({ sag: valg.sag?.id || valg.roer });
+  } catch (e) { meld('gem', { status: 'fejl', fejl: e }); throw e; }
+}
+const post = (sag, skabelon, data = {}, ekstra = {}) => ({ lager: 'journal', post: { id: nytId('jou'), sag, tid: Date.now(), auto: true, skabelon, data, ...ekstra } });
+
+export async function opret(felter, personer, { midlertidig = false } = {}) {
+  const nu = Date.now();
+  const sag = { id: nytId('sag'), sagsnummer: null, version: 1, oprettet: nu, aendret: nu, arbejdsstatus: 'igang', tags: [], ...felter };
+  const l = midlertidig ? hukommelse : idb, ops = [post(sag.id, 'sag-oprettet', { midlertidig })];
+  if (sag.fortrolig) ops.push(post(sag.id, 'fortrolig-til'));
+  for (const p of personer) ops.push({ lager: 'personer', post: { id: nytId('per'), sag: sag.id, ...p } });
+  if (midlertidig) delete sag.sagsnummer;
+  await gem(l, ops, { sag, nyt: true }); return sag;
+}
+export const hentSag = id => lager(id).hent('sager', id);
+export const alleSager = async () => [...await hukommelse.alle('sager'), ...await idb.alle('sager')];
+export const hentAlle = (navn, sag) => lager(sag).alle(navn, sag);
+export const hentBinaer = async (sag, id) => (await lager(sag).hent('binaere', id))?.blob;
+export const alleFiler = async () => [...await hukommelse.alle('filer'), ...await idb.alle('filer')];
+export const allePersoner = async () => [...await hukommelse.alle('personer'), ...await idb.alle('personer')];
+
+// Ændrer sagen. personer: [{rolle, navn}] erstatter de eksisterende med samme rolle.
+export async function ret(sag, felter, personer = []) {
+  const ny = { ...sag, ...felter, aendret: Date.now() }, ops = [], navne = [];
+  for (const k of Object.keys(felter)) if (JSON.stringify(felter[k] ?? null) !== JSON.stringify(sag[k] ?? null)) navne.push(k);
+  const gamle = await hentAlle('personer', sag.id);
+  for (const p of personer) {
+    const g = gamle.find(x => x.rolle === p.rolle); if ((g?.navn || '') === p.navn) continue; navne.push(p.rolle);
+    if (!p.navn) ops.push({ lager: 'personer', slet: g.id }); else ops.push({ lager: 'personer', post: { ...(g || { id: nytId('per'), sag: sag.id }), ...p } });
+  }
+  if (!navne.length) return sag;
+  if (!!ny.fortrolig !== !!sag.fortrolig) {
+    ops.push(post(sag.id, ny.fortrolig ? 'fortrolig-til' : 'fortrolig-fra'));
+  }
+  if (sag.gemOriginaler && !ny.gemOriginaler) for (const f of await hentAlle('filer', sag.id)) ops.push({ lager: 'binaere', slet: 'org:' + f.id });
+  if (ny.gemMiniaturer === false && sag.gemMiniaturer !== false) for (const f of await hentAlle('filer', sag.id)) ops.push({ lager: 'binaere', slet: 'min:' + f.id });
+  if (!sag.gemOriginaler && ny.gemOriginaler) for (const f of await hentAlle('filer', sag.id)) if (originaler.has(f.id)) ops.push(binaer('org', f, originaler.get(f.id)));
+  const andre = navne.filter(n => n !== 'fortrolig'); if (andre.length) ops.push(post(sag.id, 'sag-aendret', { felter: andre }));
+  await gem(lager(sag), ops, { sag: ny }); return ny;
+}
+const binaer = (art, fil, blob) => ({ lager: 'binaere', post: { id: `${art}:${fil.id}`, sag: fil.sag, art, blob } });
+
+export async function skrivFil(sag, fil, { miniature, original, poster = [] } = {}) {
+  const ops = [{ lager: 'filer', post: fil }, ...poster.map(p => post(sag.id, ...p))];
+  if (miniature && sag.gemMiniaturer !== false) ops.push(binaer('min', fil, miniature));
+  if (original && sag.gemOriginaler) ops.push(binaer('org', fil, original));
+  await gem(lager(sag), ops, { roer: sag.id });
+}
+export async function fjernFil(sag, fil, skabelon = 'fil-fjernet') {
+  await gem(lager(sag), [{ lager: 'filer', slet: fil.id }, { lager: 'binaere', slet: 'min:' + fil.id }, { lager: 'binaere', slet: 'org:' + fil.id }, post(sag.id, skabelon, { sha: fil.sha256?.slice(0, 12) || null })], { roer: sag.id });
+  originaler.delete(fil.id);
+}
+export async function hentOriginal(fil) {
+  if (originaler.has(fil.id)) return originaler.get(fil.id);
+  const b = await hentBinaer(fil.sag, 'org:' + fil.id); if (!b) return null;
+  const f = new File([b], fil.navn, { type: b.type, lastModified: fil.filtid || undefined }); originaler.set(fil.id, f); return f;
+}
+export async function findDubletter(sha, udenFil) {
+  const alle = [...await idb.medSha(sha), ...(await hukommelse.alle('filer')).filter(f => f.sha256 === sha)]; return alle.filter(f => f.id !== udenFil);
+}
+export async function journalfoer(sag, ...poster) {
+  await gem(lager(sag), poster.map(p => post(sag.id, ...p)), { roer: sag.id });
+}
+export async function skrivPost(sag, indhold, gammel) {
+  const nu = Date.now();
+  const p = gammel ? { ...gammel, ...indhold, rettet: nu, tidligere: [...(gammel.tidligere || []), { tekst: gammel.tekst, kategori: gammel.kategori, tid: gammel.rettet || gammel.tid }] }
+    : { id: nytId('jou'), sag: sag.id, tid: nu, auto: false, ...indhold };
+  await gem(lager(sag), [{ lager: 'journal', post: p }], { roer: sag.id });
+}
+export async function sletPost(sag, p) {
+  await gem(lager(sag), [{ lager: 'journal', slet: p.id }, post(sag.id, 'post-slettet')], { roer: sag.id });
+}
+export async function sletSag(id) {
+  const l = lager(id); for (const f of await hentAlle('filer', id)) originaler.delete(f.id);
+  await l.sletSag(id); if (l === idb) kanal?.postMessage({ sag: id });
+}
+export async function gemPermanent(sag) {
+  const ops = [post(sag.id, 'gemt-permanent')];
+  for (const n of LAGRE) for (const p of await hukommelse.alle(n, sag.id)) if (n !== 'binaere' || (p.art === 'org' ? sag.gemOriginaler : sag.gemMiniaturer !== false)) ops.push({ lager: n, post: p });
+  const ny = { ...sag, sagsnummer: null, aendret: Date.now() };
+  await gem(idb, ops, { sag: ny, nyt: true }); await hukommelse.sletSag(sag.id); return ny;
+}
+// Bruges af import: alle poster skrives samlet.
+export const skrivSamlet = (ops, sag) => gem(idb, ops, { sag, nyt: true });
+export const autopost = post;
+export const nummerFindes = nr => idb.medNummer(nr);
+export const permanentSag = id => idb.hent('sager', id);
+export const indstilling = (n, v) => idb.indstilling(n, v);

@@ -43,7 +43,7 @@ En service worker kan blive genstartet af browseren og glemmer så sin tilstand.
 
 **B-04 C2PA.** `remoteManifestFetch` er slået **til** som standard i biblioteket og sættes altid til `false`. `ocspFetch` sættes også til `false`. En testfil med eksternt manifest gav adressen, men intet kald. Den vises som "Kunne ikke undersøges: signaturen ligger på en ekstern adresse", og brugeren kan vælge at hente den. Biblioteket kræver HTTPS, når dets worker ligger i en fil, så lokal udvikling skal også ske over HTTPS. Tillidslisterne er hentet 27.12.2026 fra `c2pa-org/conformance-public`. **Tilstanden "gyldig og betroet" er ikke prøvet**, fordi ingen af testfilerne er signeret af en udsteder på listen. En sådan fil skal findes i fase 2.
 
-**B-05 Licens. AFVENTER AFGØRELSE.** FFmpegs kerne er GPL-2.0-or-later. Anbefaling: udgiv projektet under GPL-3.0-or-later, som passer med alle valgte biblioteker. Alternativet er at undvære FFmpeg. Så kan AVI og andre formater, browseren ikke afspiller, ikke vises, men de tekniske oplysninger kan stadig læses. Projektet får ingen licensfil, før det er afgjort.
+**B-05 Licens.** Projektet udgives under GPL-3.0-or-later, fordi FFmpegs kerne er GPL-2.0-or-later. Godkendt 27.12.2026.
 
 **B-06 Ingen lokal AI-detektor i version 1.0.** Kravene i promptens afsnit 7 er ikke opfyldt:
 
@@ -60,6 +60,24 @@ Modulet viser "Ingen lokal detektor er tilgængelig". Metadata, C2PA, tjekliste 
 **B-09 Omvendt billedsøgning.** Google og TinEye dokumenterer, at man selv kan indsætte et billede eller en billedadresse på deres side. Jeg fandt ingen dokumentation for et direkte søgelink, som andre sider må bruge. Alle fire tjenester får derfor samme arbejdsgang: kopiér billede eller adresse, åbn tjenesten, indsæt selv. Bings og Yandex' vejledninger kontrolleres i fase 4.
 
 **B-10 Ikon.** Objektiv som glas i et forstørrelsesglas. Flueben er fravalgt, fordi det kan læses som "godkendt".
+
+### Fase 1
+
+**B-11 Fund er journalposter.** Et fund er en journalpost med en kategori fra §15. Derfor er der ikke et særskilt lager til fund, og et fund kan aldrig mangle i journalen.
+
+**B-12 Undtagelse i spærringen.** Service workeren lader kun selve prøvesiden kalde vejrtjenester. En første udgave gjaldt alt under `proever/`, også workers. Det fangede testen, og hullet er lukket.
+
+**B-13 Status.** Hver undersøgelse har en arbejdsstatus (Under arbejde, Afventer svar, Afsluttet). Vurderinger og konklusioner fra §16 kommer i fase 6. Indtil da findes filtrene for konklusion, AI og manipulation ikke.
+
+**B-14 Kortvisning** i §18 er forstået som kort med miniature, ikke et landkort.
+
+**B-15 Original eller kopi** registreres for hver fil, fordi en undersøgelse kan indeholde begge dele.
+
+**B-16 Sletning af journalposter.** Manuelle poster kan slettes helt, så et navn, der er skrevet ved en fejl, kan fjernes. Journalen noterer, at en post er slettet. Automatiske poster kan hverken rettes eller slettes.
+
+**B-17 Store filer.** Billeder over 256 MB får kun undersøgt format og fingeraftryk. Videoer læses i bidder. Eksport af originalfiler i JSON er begrænset til 300 MB.
+
+**B-18 Midlertidige sager** får først sagsnummer, når de gemmes permanent.
 
 ## 3. Kendte risici
 

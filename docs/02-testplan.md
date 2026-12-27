@@ -18,12 +18,37 @@ Status er **bestået**, **ikke bestået** eller **ikke gennemført** med årsag.
 | Gyldig og betroet C2PA-signatur | Ikke gennemført, testfil mangler |
 | Rigtige kamerabilleder | Ikke gennemført, testfilerne er syntetiske |
 
+## Udført i fase 1
+
+Kørt i Chromium 159 med `test/browser.mjs`: **37 af 37 bestået**, heraf 15 test af programlogikken i `test.html`.
+
+| Område | Status |
+|---|---|
+| 13 filer i 11 formater, herunder afkortet fil og webside gemt som JPG | Bestået |
+| Data findes efter genindlæsning, original gemmes ikke uden valg | Bestået |
+| Forkert original afvises på SHA-256 | Bestået |
+| Datoer, usikre tidspunkter, ugyldige links og HTML i tekstfelter | Bestået |
+| Journal med rettelser. Ingen kildenavne eller filnavne i automatiske poster | Bestået |
+| Samme undersøgelse åben i to faner | Bestået |
+| Eksport, import som kopi, erstat og tre slags ødelagte filer | Bestået |
+| Midlertidig undersøgelse skriver intet til disken | Bestået |
+| Fortrolig tilstand spærrer kald fra side og worker | Bestået |
+| Sletning og Ryd alle data rører ikke andre apps | Bestået |
+| Offline efter første besøg | Bestået |
+| Intet vandret overløb ved 1024, 820 og 390 px | Bestået |
+| Fuldt browserlager | Ikke gennemført, kan ikke fremkaldes pålideligt her |
+| Video på 734 MB: fingeraftryk svarer til `sha256sum`, ca. 7 sekunder | Bestået, engangsprøve uden for testscriptet |
+| Afbrydelse midt i en analyse og ny kørsel | Bestået, engangsprøve uden for testscriptet |
+| Skærmlæser | Ikke gennemført, kræver manuel prøve |
+| Firefox, Safari og GitHub Pages | Ikke gennemført, se nedenfor |
+
 ## Manuel prøve
 
 1. Slå GitHub Pages til: Settings → Pages → Deploy from a branch → `main` og `/ (root)`.
 2. Åbn `https://roberthendel-dk.github.io/billedtjek/proever/` i Safari, Firefox og Chrome.
 3. Tryk **Kør alle lokale prøver**, vent, og tryk **Kopiér resultat**.
-4. Tryk **Prøv Open-Meteo og DMI**, og notér resultatet.
+4. Åbn `test.html` samme sted. Den skal ende med "Alle 15 test er bestået".
+5. Tryk **Prøv Open-Meteo og DMI**, og notér resultatet.
 
 ## Kommende faser
 

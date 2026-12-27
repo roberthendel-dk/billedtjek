@@ -4,18 +4,17 @@ IndexedDB `verifikation-data`, skemaversion 1. ID'er er `crypto.randomUUID()` me
 
 | Lager | Præfiks | Indhold | Indeks |
 |---|---|---|---|
-| `sager` | `sag_` | Sagsnummer, titel, beskrivelse, felterne i §3, tags, fortrolig, gem originaler, konklusioner, oprettet, ændret | sagsnummer, ændret |
+| `sager` | `sag_` | Sagsnummer, titel, beskrivelse, felterne i §3, tags, fortrolig, gem originaler, konklusioner, oprettet, ændret | sagsnummer (entydigt) |
 | `personer` | `per_` | Kilde, afsender, påstået fotograf | sag |
-| `filer` | `fil_` | Navn, format, endelse, MIME, størrelse, mål, SHA-256, perceptuel hash, filsystemets dato, evt. `afledtAf` | sag, sha256 |
-| `binaere` | filens eller udsnittets ID | Miniature og evt. original | – |
+| `filer` | `fil_` | Navn, format, endelse, MIME, størrelse, mål, SHA-256, filsystemets dato, status og tekniske oplysninger fra filanalysen | sag, sha256 |
+| `binaere` | `min:` eller `org:` + filens ID | Miniature eller original | sag |
 | `analyser` | `ana_` | Metode, version, parametre, resultat, sha256, grundlag, tid | sag, fil |
-| `fund` | `fun_` | Kategori (§15), styrke, tekst, henvisning til fil, URL, udsnit eller tidskode | sag |
 | `udsnit` | `uds_` | Fil, rektangel i billedets egne koordinater, note, evt. tidskode | sag, fil |
 | `soegefund` | `soe_` | Felterne i §11 | sag, publiceret |
 | `steder` | `ste_` | Type (fil, påstået, manuel), koordinater, præcision, kilde, kendetegn | sag |
 | `tjekliste` | `tje_` | Punkt, svar, note, henvisninger | sag, fil |
-| `vurderinger` | `vur_` | Dimension, status, grundlag (fund-ID'er), forslag eller godkendt. Tidligere vurderinger bevares | sag |
-| `journal` | `jou_` | Type, tid, automatisk eller manuel, skabelon og henvisninger, tidligere udgaver | sag, tid |
+| `vurderinger` | `vur_` | Dimension, status, grundlag (journalpost-ID'er), forslag eller godkendt. Tidligere vurderinger bevares | sag |
+| `journal` | `jou_` | Tid, automatisk eller manuel, kategori (§15), skabelon og henvisninger eller fri tekst, fil, URL, tidskode, tidligere udgaver. Et fund er en post med kategori | sag |
 | `indstillinger` | nøgle | Tema, undersøgers navn, tilladte tjenester | – |
 
 ## Fælles typer
@@ -31,6 +30,7 @@ Styrke = 'haard' | 'bloed' | 'oplysning' | 'maskinel'
 - **Anonymisering:** Automatiske journalposter gemmes som skabelon med henvisninger, for eksempel `{skabelon:'fil-indlaest', fil:'fil_…'}`. Navnet slås op ved visning. Rapporten kan derfor udelade det sikkert.
 - **Fortrolig sag:** `binaere` skrives kun efter aktivt valg.
 - **Midlertidig sag:** Samme struktur, men i hukommelsen. Intet skrives til IndexedDB.
+- **Samtidige faner:** Sagens egne felter har et versionsnummer, som kontrolleres i samme transaktion som skrivningen. Er sagen ændret i en anden fane, bliver brugeren spurgt.
 - **Sletning** af en sag fjerner alle poster med sagens ID i én transaktion.
 - **Migrering** sker trinvis og sletter aldrig felter, som den ikke kender.
 

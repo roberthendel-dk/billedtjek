@@ -1,0 +1,52 @@
+// JSON-eksport og -import. En fil kontrolleres helt, før noget gemmes.
+import { LAGRE } from './db.js';
+import * as S from './sager.js';
+import { kendtSkabelon } from './journaltekst.js';
+import { hex } from '../analyse/sha256.js';
+export const SKEMA = 1, MAKS = 300e6;
+const base64 = b => new Promise((ok, f) => { const r = new FileReader(); r.onload = () => ok(r.result.slice(r.result.indexOf(',') + 1)); r.onerror = () => f(r.error); r.readAsDataURL(b); });
+const tilBlob = (s, type) => { const t = atob(s), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); return new Blob([u], { type }); };
+
+export async function eksporter(sag, { miniaturer, originaler }) {
+  const ud = { format: 'verifikation', skema: SKEMA, eksporteret: new Date().toISOString(), sag };
+  for (const n of LAGRE) if (n !== 'binaere') ud[n] = await S.hentAlle(n, sag.id);
+  const dele = [JSON.stringify(ud).slice(0, -1), ',"binaere":['], filer = ud.filer; let foerste = true;
+  const med = async (art, f, blob) => { if (!blob) return; dele.push((foerste ? '' : ',') + JSON.stringify({ id: `${art}:${f.id}`, sag: sag.id, art, mime: blob.type, data: await base64(blob) })); foerste = false; };
+  for (const f of filer) { if (miniaturer) await med('min', f, await S.hentBinaer(sag.id, 'min:' + f.id)); if (originaler) await med('org', f, await S.hentOriginal(f)); }
+  dele.push(']}'); return new Blob(dele, { type: 'application/json' });
+}
+const ID = /^[a-z]{3}_[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/, obj = x => x && typeof x === 'object' && !Array.isArray(x);
+class Ugyldig extends Error {}
+const krav = (b, t) => { if (!b) throw new Ugyldig(t); };
+export function valider(d) {
+  krav(obj(d) && d.format === 'verifikation', 'Filen er ikke eksporteret fra VERIFIKATION.');
+  krav(Number.isInteger(d.skema) && d.skema >= 1, 'Filens version mangler.'); krav(d.skema <= SKEMA, 'Filen er lavet med en nyere version af VERIFIKATION. Opdater appen, og prøv igen.');
+  const s = d.sag; krav(obj(s) && ID.test(s.id) && s.id.startsWith('sag_'), 'Sagsoplysningerne mangler eller er beskadigede.');
+  krav(Number.isFinite(s.oprettet) && Number.isFinite(s.aendret), 'Sagens datoer mangler.'); krav(s.sagsnummer == null || /^VER-\d{4}-\d{4,}$/.test(s.sagsnummer), 'Sagsnummeret er ugyldigt.');
+  for (const k of ['titel', 'beskrivelse', 'paastand', 'paastaaetSted', 'kildetype', 'modtagetVia', 'url', 'noter', 'arbejdsstatus']) krav(s[k] == null || typeof s[k] === 'string', `Feltet "${k}" er ugyldigt.`);
+  for (const k of ['paastaaetTid', 'modtaget']) krav(s[k] == null || (obj(s[k]) && ['fra', 'til'].every(x => s[k][x] == null || (obj(s[k][x]) && ['dato', 'tid'].every(y => s[k][x][y] == null || typeof s[k][x][y] === 'string')))), `Feltet "${k}" er ugyldigt.`);
+  krav(s.tags == null || (Array.isArray(s.tags) && s.tags.every(t => typeof t === 'string')), 'Tags er ugyldige.');
+  const set = new Set([s.id]);
+  for (const n of LAGRE) for (const p of d[n] ??= []) { krav(obj(p) && typeof p.id === 'string' && ID.test(p.id.replace(/^(min|org):/, '')) && p.sag === s.id && !set.has(p.id), `Der er en ugyldig post i "${n}".`); set.add(p.id); }
+  for (const f of d.filer) { krav(typeof f.navn === 'string' && Number.isFinite(f.stoerrelse) && (f.sha256 == null || /^[0-9a-f]{64}$/.test(f.sha256)), 'Der er en ugyldig filpost.'); krav((f.teknik == null || obj(f.teknik)) && (f.metadata == null || (obj(f.metadata) && Array.isArray(f.metadata.grupper))) && (f.teknik?.lyd == null || Array.isArray(f.teknik.lyd)), 'En fils tekniske oplysninger er ugyldige.'); }
+  for (const p of d.journal) { krav(Number.isFinite(p.tid), 'Der er en journalpost uden tidspunkt.'); krav(p.auto ? kendtSkabelon(p.skabelon) && obj(p.data) && (p.skabelon !== 'sag-aendret' || Array.isArray(p.data.felter)) && (p.skabelon !== 'fil-analyseret' || Array.isArray(p.data.vaerktoejer)) : typeof p.tekst === 'string', 'Der er en ugyldig journalpost.'); krav(p.tidligere == null || Array.isArray(p.tidligere), 'Der er en ugyldig journalpost.'); }
+  for (const p of d.personer) krav(typeof p.navn === 'string' && typeof p.rolle === 'string', 'Der er en ugyldig personpost.');
+  for (const b of d.binaere) { krav(typeof b.data === 'string' && ['min', 'org'].includes(b.art) && set.has(b.id.slice(4)), 'En billedpost er ugyldig.'); if (b.art === 'min') krav(/^image\/(jpeg|png|webp)$/.test(b.mime), 'En miniature har en ugyldig type.'); }
+  return d;
+}
+export async function laes(fil) {
+  if (fil.size > MAKS * 1.5) throw new Ugyldig('Filen er for stor til at blive importeret i browseren.');
+  let d; try { d = JSON.parse(await fil.text()); } catch { throw new Ugyldig('Filen er ikke gyldig JSON. Den kan være afkortet eller beskadiget.'); }
+  valider(d);
+  for (const b of d.binaere) { try { b.blob = tilBlob(b.data, b.mime); } catch { throw new Ugyldig('Et billede i filen er beskadiget.'); } delete b.data; delete b.mime;
+    if (b.art === 'org') { const f = d.filer.find(x => x.id === b.id.slice(4)); if (hex(await crypto.subtle.digest('SHA-256', await b.blob.arrayBuffer())) !== f?.sha256) throw new Ugyldig(`Originalfilen ${f?.navn || ''} passer ikke med sit fingeraftryk. Filen er ikke importeret.`); } }
+  return d;
+}
+export async function optagetAf(d) { return await S.permanentSag(d.sag.id) || (d.sag.sagsnummer && await S.nummerFindes(d.sag.sagsnummer)) || null; }
+export async function importer(d, { kopi = false } = {}) {
+  const bin = d.binaere; let r = { ...d, binaere: bin.map(({ id, sag, art }) => ({ id, sag, art })) };
+  if (kopi) { const m = new Map(); r = JSON.parse(JSON.stringify(r).replace(/\b([a-z]{3})_[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b/g, (x, p) => m.get(x) || (m.set(x, S.nytId(p)), m.get(x)))); r.sag.sagsnummer = null; }
+  r.sag.version = 1; r.sag.aendret = Date.now(); if (bin.some(b => b.art === 'org')) r.sag.gemOriginaler = true;
+  const ops = [S.autopost(r.sag.id, 'importeret')]; for (const n of LAGRE) r[n].forEach((p, i) => ops.push({ lager: n, post: n === 'binaere' ? { ...p, blob: bin[i].blob } : p }));
+  await S.skrivSamlet(ops, r.sag); return r.sag;
+}
