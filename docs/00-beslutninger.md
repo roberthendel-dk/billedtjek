@@ -55,7 +55,7 @@ Modulet viser "Ingen lokal detektor er tilgængelig". Metadata, C2PA, tjekliste 
 
 **B-07 Kortfliser og referrer.** OpenStreetMap kræver, at siden sender en `Referer`. Prompten kræver `no-referrer`. Løsning: `no-referrer` gælder hele appen, og kun kortfliserne får `strict-origin-when-cross-origin`. OpenStreetMap kan så se appens domæne og det kortudsnit, der vises, men ikke sagen. Fliser må ikke hentes til offlinebrug.
 
-**B-08 Vejr.** Open-Meteo er gratis til ikke-kommerciel brug og er modeldata. DMI's frie data kræver siden 2.12.2025 ingen nøgle og giver rigtige observationer. DMI bliver derfor førstevalg i Danmark, og Open-Meteo bruges uden for Danmark og længere fra en målestation. **Om begge kan kaldes direkte fra en browser, er ikke bekræftet.** Prøves med knappen i `proever/`.
+**B-08 Vejr.** Open-Meteo er gratis til ikke-kommerciel brug og er modeldata. DMI's frie data kræver siden 2.12.2025 ingen nøgle og giver rigtige observationer. DMI bliver derfor førstevalg i Danmark, og Open-Meteo bruges uden for Danmark og længere fra en målestation. Begge kan kaldes direkte fra browseren, se B-37.
 
 **B-09 Omvendt billedsøgning.** Google og TinEye dokumenterer, at man selv kan indsætte et billede eller en billedadresse på deres side. Jeg fandt ingen dokumentation for et direkte søgelink, som andre sider må bruge. Alle fire tjenester får derfor samme arbejdsgang: kopiér billede eller adresse, åbn tjenesten, indsæt selv. Bings og Yandex' vejledninger kontrolleres i fase 4.
 
@@ -119,10 +119,30 @@ Modulet viser "Ingen lokal detektor er tilgængelig". Metadata, C2PA, tjekliste 
 
 **B-36 Journalen** noterer hver metode én gang pr. fil, så den ikke fyldes, når man prøver sig frem.
 
+**B-37 Vejr direkte fra browseren er bekræftet.** Prøvesiden på GitHub Pages bestod 27.12.2026 for både Open-Meteo og DMI i Chrome 154 på Mac. Prøvesiden meldte samtidig fejl i "Ingen eksterne kald fra siden". Det var en fejl i prøven, som talte de to vejrkald med, brugeren selv havde startet. Den er rettet.
+
+**B-38 Samtykke.** Før det første opslag i en undersøgelse viser appen modtageren og præcis, hvad der sendes. Valget kan huskes for undersøgelsen, men følger ikke med i eksport og fjernes, når sagen bliver fortrolig. Siger man ja uden at lade det huske, lukkes adgangen igen efter opslaget.
+
+**B-39 Spærringen er stadig standard.** Siden melder kun de godkendte tjenester til service workeren, og kun for sin egen fane. Glemmer workeren det, er alt spærret. Workers til billeder, signaturer og tekst får aldrig adgang.
+
+**B-40 Mindst mulig position.** Vejrtjenesterne får stedet afrundet til to decimaler, ca. 1 km.
+
+**B-41 DMI.** Appen henter målinger 90 minutter før og efter tidspunktet og vælger den bedste kombination af nær og samtidig måling for hvert felt. Nedbør og vindstød dækker timen op til målingen, så der bruges den periode, som indeholder tidspunktet. DMI's `cloud_cover` 112 betyder, at himlen er skjult, og nedbør på -0,1 er spor.
+
+**B-42 Omvendt billedsøgning.** Bing dokumenterer indsættelse via kameraikonet. For Yandex fandt jeg ingen tydelig vejledning til indsættelse på siden, så teksten er ikke kontrolleret mod en officiel kilde. Søgebilledet er højst 2.000 pixels, hedder `billede.jpg` og har ingen metadata.
+
+**B-43 Fund ældre end påstanden.** Et fund giver kun en advarsel, når hele den angivne dato, måned eller hele året ligger før det påståede tidspunkt, og fundet ikke er vurderet til lav relevans.
+
+**B-44 Påstået position.** Kildens stedtekst får koordinater under Geolokation. Ændres teksten senere, bruges positionen ikke længere i sammenligningen, før den er gemt igen.
+
+**B-45 Tidszone vælges aldrig stiltiende.** Er den ukendt, foreslår appen stedets zone, men brugeren skal vælge.
+
+**B-46 Opdatering.** Service workeren spørger altid serveren, om en fil er ændret, så gamle og nye moduler ikke blandes efter en udgivelse.
+
 ## 3. Kendte risici
 
 - Rigtig optaget video er langt større end testvideoen. FFmpeg med én tråd kan være for langsom. Grænser fastsættes i fase 5 ud fra målinger på rigtige filer.
 - OCR er kun prøvet på tydelig, trykt tekst. Skilte i fotos vil give flere fejl.
-- MozJPEG skal give fingeraftrykket `48edeec5a4ff` i alle browsere. Det er kun bekræftet i Chromium.
+- MozJPEG skal give fingeraftrykket `48edeec5a4ff` i alle browsere. Det er bekræftet i Chromium på Linux og Chrome 154 på Mac.
 - Alle projekter på `roberthendel-dk.github.io` deler browserlager. Eget subdomæne anbefales før fortroligt materiale.
 - GitHub Pages har en blød grænse på 100 GB trafik om måneden. Med ca. 65 MB ved første brug af alle moduler er der god plads.

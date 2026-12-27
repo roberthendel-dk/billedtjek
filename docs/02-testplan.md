@@ -13,8 +13,8 @@ Status er **bestået**, **ikke bestået** eller **ikke gennemført** med årsag.
 | Skitser i lys og mørk visning ved 1440 px og lys ved 1024 px | Bestået, intet vandret overløb |
 | Firefox | Ikke gennemført, browseren kunne ikke hentes |
 | Safari på Mac og iPad | Ikke gennemført, kræver rigtig enhed |
-| Udgivet GitHub Pages | Ikke gennemført, siden er ikke slået til |
-| Open-Meteo og DMI fra browser | Ikke gennemført, adgang er spærret i udviklingsmiljøet |
+| Udgivet GitHub Pages | Bestået af brugeren 27.12.2026 i Chrome 154 på Mac, se B-37 |
+| Open-Meteo og DMI fra browser | Bestået af brugeren 27.12.2026 i Chrome 154 på Mac |
 | Gyldig og betroet C2PA-signatur | Ikke gennemført, testfil mangler |
 | Rigtige kamerabilleder | Ikke gennemført, testfilerne er syntetiske |
 
@@ -78,6 +78,25 @@ Kørt i Chromium 159: **71 af 71 bestået**, heraf 40 test af programlogikken.
 | Tekst på rigtige skilte i fotos | Ikke gennemført, testbilleder mangler |
 | Rigtige manipulerede pressefotos | Ikke gennemført, kun egne testbilleder med kendt facit |
 | Berøring med to fingre på iPad | Ikke gennemført, kræver rigtig enhed |
+
+## Udført i fase 4
+
+Alle 88 automatiske prøver bestod i Chromium 159. De fire tjenester er efterlignet af en lokal server i testen.
+
+| Prøve | Resultat |
+|---|---|
+| Intet kald før klik og ja, og afvisning sender intet | Bestået |
+| Kun de godkendte tjenester kan nås, workers aldrig | Bestået |
+| Søgebilledet har ingen metadata og neutralt navn | Bestået |
+| Fund sorteres, og et fund før påstået tid opdages | Bestået |
+| Sol på fire steder og tidspunkter mod NOAA's formler | Bestået, højst 0,15° forskel |
+| Sommer- og vintertid, polarnat og midnatssol | Bestået |
+| Valg af DMI-måling og Open-Meteo-time | Bestået |
+| Kort, stedssøgning, positioner og kendetegn | Bestået |
+| Eksport uden nøgle og tilladelser, import og sletning | Bestået |
+| Fortrolig tilstand spærrer alt nyt, men solen beregnes | Bestået |
+| Indsættelse af billede hos Google, Bing, TinEye og Yandex | Ikke gennemført, kræver manuel prøve |
+| Open-Meteo med betalt nøgle | Ikke gennemført, kun adressen er kontrolleret |
 
 ## Manuel prøve
 

@@ -16,6 +16,7 @@ self.addEventListener('message', e => { if (e.data?.type !== 'tillad' || e.sourc
 async function eksternt(e) { const k = e.clientId && await self.clients.get(e.clientId); if (k?.type === 'window' && tilladt.get(k.id)?.has(new URL(e.request.url).origin)) return fetch(e.request); return k?.type === 'window' && [new URL('proever/', self.registration.scope).pathname, new URL('proever/index.html', self.registration.scope).pathname].includes(new URL(k.url).pathname) ? fetch(e.request) : Response.error(); }
 async function egen(r) {
   const c = await caches.open(CACHE);
-  try { const s = await fetch(r); if (s.ok && s.status === 200 && !/\/(proever|test|mockups)\//.test(r.url)) c.put(r, s.clone()).catch(() => {}); return s; }
+  // GitHub Pages lader filer ligge ti minutter i browserens cache. Spørg altid, så gamle og nye moduler ikke blandes efter en udgivelse.
+  try { const s = await (r.mode === 'navigate' ? fetch(r.url, { cache: 'no-cache' }) : fetch(r, { cache: 'no-cache' })); if (s.ok && s.status === 200 && !/\/(proever|test|mockups)\//.test(r.url)) c.put(r, s.clone()).catch(() => {}); return s; }
   catch { return await c.match(r, { ignoreSearch: true }) || (r.mode === 'navigate' && await c.match('index.html')) || Response.error(); }
 }

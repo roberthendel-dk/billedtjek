@@ -93,7 +93,16 @@ Teksterne er de samme som i appen og kommer fra `js/analyse/forklaringer.js`. In
 - **Kan snyde:** Skrå, slørede og små skilte læses ofte forkert. 0 og O, 1 og I og 5 og S forveksles let.
 - **Beviser ikke:** En læst tekst dokumenterer ikke, hvor billedet er taget. Skilte kan være ændret eller AI-genererede.
 
+## Sol og vejr
+
+- **Undersøger:** Beregner solens retning, højde og skyggeretning for et sted og et tidspunkt og henter vejret fra DMI eller Open-Meteo.
+- **Kig efter:** Sammenlign skyggernes retning med vejens retning på kortet, og se efter våd vej, skyer og vindens retning i flag og træer.
+- **Kan snyde:** Forkert tidszone, bakker, bygninger og lokale byger. Målestationen kan ligge langt væk, og modeldata dækker flere kilometer.
+- **Beviser ikke:** Samme lys og vejr findes mange dage om året. Et match gør en påstand mulig, ikke sikker.
+
 ## Teknisk grundlag
+
+- **Sol:** SunCalc 2, kontrolleret mod NOAA's formler. Højden er korrigeret for lysets brydning.
 
 - **ELA:** JPEG gemmes igen med MozJPEG, standardtabeller og samme farveopløsning som filen. Forskellen ganges med forstærkningen.
 - **Støj:** lysstyrken minus medianen af 3 × 3 pixels. Kortet viser gennemsnittet i felter på 16 × 16.

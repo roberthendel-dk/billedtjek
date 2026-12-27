@@ -10,8 +10,8 @@ IndexedDB `verifikation-data`, skemaversion 1. ID'er er `crypto.randomUUID()` me
 | `binaere` | `min:` eller `org:` + filens ID, `uds:` + udsnittets ID | Miniature, original eller udsnit | sag |
 | `analyser` | `ana_` | Fil, metode (`metadata` eller `c2pa`), version, værktøj, tillidslistens dato, resultat, sha256, tid. Højst én pr. fil og metode; en ny kørsel erstatter den gamle, og journalen bevarer sporet | sag |
 | `udsnit` | `uds_` | Fil, art (`markering` eller `ocr`), rektangel i det viste billedes pixels, note, metode og indstilling, læst tekst, områdets type, tid. Billedet ligger i `binaere` som `uds:` + ID | sag |
-| `soegefund` | `soe_` | Felterne i §11 | sag, publiceret |
-| `steder` | `ste_` | Type (fil, påstået, manuel), koordinater, præcision, kilde, kendetegn | sag |
+| `soegefund` | `soe_` | Fil, URL, medie, publiceringsdato (dag, måned eller år), land, beskrivelse, sammenfald, forskelle, relevans, skærmbillede. Billedet ligger i `binaere` som `skd:` + ID | sag |
+| `steder` | `ste_` | Art `paastaaet`, `manuel` eller `kendetegn`. Positioner har koordinater, præcision, kilde, note og den stedtekst, de blev sat ud fra. Kendetegn har type, beskrivelse, fil, position og udfald. GPS fra filer gemmes ikke her, men læses fra metadata | sag |
 | `tjekliste` | `tje_` | Punkt, svar, note, henvisninger | sag, fil |
 | `vurderinger` | `vur_` | Dimension, status, grundlag (journalpost-ID'er), forslag eller godkendt. Tidligere vurderinger bevares | sag |
 | `journal` | `jou_` | Tid, automatisk eller manuel, kategori (§15), skabelon og henvisninger eller fri tekst, fil, URL, tidskode, tidligere udgaver. Et fund er en post med kategori | sag |
@@ -36,4 +36,4 @@ Styrke = 'haard' | 'bloed' | 'oplysning' | 'maskinel'
 
 ## JSON-eksport
 
-`{ format:'verifikation', skema:1, eksporteret, sag, personer, filer, … }`. Binære data ligger som base64 i `binaere` og er fravalgt som standard. Import validerer hele filen, før noget skrives. Nøgler til tjenester kommer aldrig med.
+`{ format:'verifikation', skema:1, eksporteret, sag, personer, filer, … }`. Binære data ligger som base64 i `binaere` og er fravalgt som standard. Import validerer hele filen, før noget skrives. Nøgler til tjenester og huskede tilladelser kommer aldrig med.
